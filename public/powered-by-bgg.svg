@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 44" role="img" aria-label="Powered by BoardGameGeek">
+  <rect x="0.75" y="0.75" width="206.5" height="42.5" rx="21.25" fill="#2B2013" stroke="#C08A2E" stroke-width="1.5"/>
+  <g fill="none" stroke="#D9A94A" stroke-width="1.4">
+    <rect x="14" y="14" width="12" height="12" rx="2" transform="rotate(-8 20 20)"/>
+    <circle cx="20" cy="20" r="2" fill="#D9A94A" stroke="none"/>
+  </g>
+  <text x="36" y="19" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" letter-spacing="1.4" fill="#D9A94A">POWERED BY</text>
+  <text x="36" y="34" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-weight="700" letter-spacing="0.5" fill="#F2E9D3">BoardGameGeek</text>
+</svg>

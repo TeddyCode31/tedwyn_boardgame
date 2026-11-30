@@ -1,0 +1,334 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------ */
+/*  Tokens MeepleTable — « fiches bristol sur feutre »                 */
+/* ------------------------------------------------------------------ */
+:root {
+  --radius: 0.375rem;
+
+  /* Feutre (fonds) */
+  --felt: #223227;
+  --felt-deep: #1a2620;
+  --felt-raised: #2b3e32;
+  --felt-line: #3b5142;
+
+  /* Papier bristol */
+  --paper: #f2e9d3;
+  --paper-shade: #e9dcc0;
+  --paper-border: #e1d3ac;
+  --paper-line: #c9b58c;
+
+  /* Encre */
+  --ink: #2b2013;
+  --ink-soft: #5b4a35;
+  --ink-faint: #7d6a52;
+
+  /* Laiton */
+  --brass: #c08a2e;
+  --brass-light: #d9a94a;
+  --brass-dark: #8a6118;
+
+  /* Joueurs 1 → 8 */
+  --player-1: #c1592c;
+  --player-1-ink: #a34520;
+  --player-2: #2f7a73;
+  --player-2-ink: #256b65;
+  --player-3: #7a4b6b;
+  --player-3-ink: #6b3f5d;
+  --player-4: #46657f;
+  --player-4-ink: #3e5a72;
+  --player-5: #6f6b24;
+  --player-5-ink: #5d591c;
+  --player-6: #9a3f55;
+  --player-6-ink: #8c3549;
+  --player-7: #55703f;
+  --player-7-ink: #4a6337;
+  --player-8: #8c6239;
+  --player-8-ink: #7c542e;
+
+  /* Jetons sémantiques shadcn — surfaces « papier » */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--brass);
+  --primary-foreground: #211708;
+  --secondary: var(--paper-shade);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-shade);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--paper-shade);
+  --accent-foreground: var(--ink);
+  --destructive: #a3392b;
+  --destructive-foreground: #fdf6e8;
+  --border: var(--paper-line);
+  --input: var(--paper-line);
+  --ring: var(--brass);
+
+  --chart-1: var(--player-1);
+  --chart-2: var(--player-2);
+  --chart-3: var(--player-3);
+  --chart-4: var(--player-4);
+  --chart-5: var(--player-5);
+  --chart-6: var(--player-6);
+  --chart-7: var(--player-7);
+  --chart-8: var(--player-8);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-felt: var(--felt);
+  --color-felt-deep: var(--felt-deep);
+  --color-felt-raised: var(--felt-raised);
+  --color-felt-line: var(--felt-line);
+
+  --color-paper: var(--paper);
+  --color-paper-shade: var(--paper-shade);
+  --color-paper-border: var(--paper-border);
+  --color-paper-line: var(--paper-line);
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-brass: var(--brass);
+  --color-brass-light: var(--brass-light);
+  --color-brass-dark: var(--brass-dark);
+
+  --color-player-1: var(--player-1);
+  --color-player-1-ink: var(--player-1-ink);
+  --color-player-2: var(--player-2);
+  --color-player-2-ink: var(--player-2-ink);
+  --color-player-3: var(--player-3);
+  --color-player-3-ink: var(--player-3-ink);
+  --color-player-4: var(--player-4);
+  --color-player-4-ink: var(--player-4-ink);
+  --color-player-5: var(--player-5);
+  --color-player-5-ink: var(--player-5-ink);
+  --color-player-6: var(--player-6);
+  --color-player-6-ink: var(--player-6-ink);
+  --color-player-7: var(--player-7);
+  --color-player-7-ink: var(--player-7-ink);
+  --color-player-8: var(--player-8);
+  --color-player-8-ink: var(--player-8-ink);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-serif: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-sans: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 3px);
+  --radius-xl: calc(var(--radius) + 8px);
+
+  --shadow-paper:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 32px -22px rgba(0, 0, 0, 0.75),
+    0 4px 10px -6px rgba(0, 0, 0, 0.45);
+  --shadow-paper-lifted:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 28px 48px -24px rgba(0, 0, 0, 0.8),
+    0 8px 16px -10px rgba(0, 0, 0, 0.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-felt text-paper font-serif antialiased;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.035), transparent 42%),
+      radial-gradient(circle at 82% 88%, rgba(0, 0, 0, 0.28), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    font-variation-settings:
+      "SOFT" 40,
+      "WONK" 1;
+  }
+
+  ::selection {
+    background-color: var(--brass);
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Utilitaires signature                                              */
+/* ------------------------------------------------------------------ */
+
+/* Étiquette en capitales Space Mono */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Fiche bristol : double filet + ombre portée */
+@utility paper-sheet {
+  position: relative;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--paper-border);
+  box-shadow: var(--shadow-paper);
+}
+
+@utility paper-inner-rule {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+}
+
+/* Bouton contour laiton, capitales Space Mono */
+@utility btn-brass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+  border: 1px solid color-mix(in srgb, var(--brass) 65%, transparent);
+  background-color: color-mix(in srgb, var(--brass) 8%, transparent);
+  padding: 0.625rem 1.1rem;
+  border-radius: 999px;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    background-color: var(--brass);
+    border-color: var(--brass);
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brass-light);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-brass-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background-color: var(--brass);
+  color: #211708;
+  border: 1px solid var(--brass);
+  padding: 0.625rem 1.1rem;
+  border-radius: 999px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    background-color: var(--brass-light);
+    border-color: var(--brass-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brass-light);
+    outline-offset: 2px;
+  }
+}
+
+/* Pastille de filtre arrondie */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  color: var(--brass-light);
+  background-color: transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--brass) 16%, transparent);
+  }
+}
+
+@utility pill-active {
+  background-color: var(--brass);
+  border-color: var(--brass);
+  color: var(--ink);
+}

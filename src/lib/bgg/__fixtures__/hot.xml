@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+  <item id="266192" rank="1">
+    <thumbnail value="https://cf.geekdo-images.com/hot-wingspan.jpg"/>
+    <name value="Wingspan"/>
+    <yearpublished value="2019"/>
+  </item>
+  <item id="13" rank="2">
+    <thumbnail value="https://cf.geekdo-images.com/hot-catan.jpg"/>
+    <name value="CATAN"/>
+    <yearpublished value="1995"/>
+  </item>
+  <item id="999" rank="3">
+    <thumbnail value="javascript:alert(1)"/>
+    <name value="Jeu sans image valide"/>
+    <yearpublished value="2024"/>
+  </item>
+</items>
