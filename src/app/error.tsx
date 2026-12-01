@@ -19,13 +19,13 @@ export default function ErrorPage({
   return (
     <div className="mx-auto w-full max-w-xl px-4 pt-20 pb-24 sm:px-6">
       <p className="label-mono text-brass-light/80">Accroc sur la nappe</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold text-paper">
+      <h1 className="font-display text-paper mt-3 text-4xl font-semibold">
         Une fiche est tombée du carnet
       </h1>
       <PaperCard tilt="left" paperclip className="mt-8 px-6 py-8">
-        <p className="flex items-start gap-3 text-sm leading-relaxed text-ink-soft">
+        <p className="text-ink-soft flex items-start gap-3 text-sm leading-relaxed">
           <TriangleAlert
-            className="mt-0.5 size-4 shrink-0 text-destructive"
+            className="text-destructive mt-0.5 size-4 shrink-0"
             aria-hidden="true"
           />
           Une erreur inattendue empêche l&apos;affichage de cette page. Vos données

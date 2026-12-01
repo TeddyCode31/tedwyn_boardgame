@@ -11,14 +11,14 @@ export const PLAYER_COLOR_VARS = [
 ] as const;
 
 export const PLAYER_BG_CLASSES = [
-  "bg-player-1",
-  "bg-player-2",
-  "bg-player-3",
-  "bg-player-4",
-  "bg-player-5",
-  "bg-player-6",
-  "bg-player-7",
-  "bg-player-8",
+  "bg-player-1-ink",
+  "bg-player-2-ink",
+  "bg-player-3-ink",
+  "bg-player-4-ink",
+  "bg-player-5-ink",
+  "bg-player-6-ink",
+  "bg-player-7-ink",
+  "bg-player-8-ink",
 ] as const;
 
 export const PLAYER_TEXT_CLASSES = [

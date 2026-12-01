@@ -39,6 +39,7 @@ test.describe("Parcours tournoi", () => {
 
     // Le classement doit compter une victoire pour Tedwyn.
     const standings = page.locator("table").first();
-    await expect(standings.getByRole("row", { name: /Tedwyn/ })).toContainText("1");
+    const row = standings.getByRole("row", { name: /Tedwyn/ });
+    await expect(row.getByRole("cell").nth(2)).toHaveText("1");
   });
 });

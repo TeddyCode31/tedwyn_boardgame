@@ -126,22 +126,21 @@ export default async function HomePage() {
         <section aria-labelledby="tournoi-actif" className="pb-16">
           <PaperCard className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/15 text-brass-dark">
+              <span className="bg-brass/15 text-brass-dark grid size-10 shrink-0 place-items-center rounded-full">
                 <Trophy className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <p className="label-mono text-[0.55rem] text-ink-faint">
+                <p className="label-mono text-ink-faint text-[0.55rem]">
                   Reprendre la partie
                 </p>
                 <h2
                   id="tournoi-actif"
-                  className="mt-1 font-display text-lg font-semibold text-ink"
+                  className="font-display text-ink mt-1 text-lg font-semibold"
                 >
                   {activeTournament.name}
                 </h2>
-                <p className="mt-0.5 text-sm text-ink-soft">
-                  {activeTournament.playedCount} / {activeTournament.targetGames}{" "}
-                  parties
+                <p className="text-ink-soft mt-0.5 text-sm">
+                  {activeTournament.playedCount} / {activeTournament.targetGames} parties
                   {activeTournament.leaderNames.length > 0
                     ? ` · en tête : ${activeTournament.leaderNames.join(", ")}`
                     : ""}

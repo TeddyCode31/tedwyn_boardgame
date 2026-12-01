@@ -44,14 +44,14 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 const PLAYER_TONES = [
-  "bg-player-1 text-paper",
-  "bg-player-2 text-paper",
-  "bg-player-3 text-paper",
-  "bg-player-4 text-paper",
-  "bg-player-5 text-paper",
-  "bg-player-6 text-paper",
-  "bg-player-7 text-paper",
-  "bg-player-8 text-paper",
+  "bg-player-1-ink text-paper",
+  "bg-player-2-ink text-paper",
+  "bg-player-3-ink text-paper",
+  "bg-player-4-ink text-paper",
+  "bg-player-5-ink text-paper",
+  "bg-player-6-ink text-paper",
+  "bg-player-7-ink text-paper",
+  "bg-player-8-ink text-paper",
 ];
 
 export function NewTournamentForm({ ownerName }: { ownerName: string }) {
