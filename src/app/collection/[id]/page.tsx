@@ -79,6 +79,9 @@ export default async function CollectionItemPage({
                   src={item.imageUrl}
                   alt={`Boîte de ${item.name}`}
                   fill
+                  // Voir collection-card.tsx : image saisie à la main =
+                  // domaine arbitraire, donc hors optimiseur Next.
+                  unoptimized={item.isCustom}
                   sizes="(min-width: 1024px) 340px, 92vw"
                   className="object-cover"
                   priority

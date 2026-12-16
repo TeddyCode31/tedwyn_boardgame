@@ -21,6 +21,11 @@ export function CollectionCard({ item }: { item: CollectionItemSummary }) {
               src={item.imageUrl}
               alt=""
               fill
+              // Les jeux ajoutés à la main portent une URL d'image arbitraire,
+              // saisie par l'utilisateur. On contourne l'optimiseur Next pour
+              // elles : `remotePatterns` est volontairement restreint aux
+              // domaines BoardGameGeek, et l'optimiseur refuserait les autres.
+              unoptimized={item.isCustom}
               sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />

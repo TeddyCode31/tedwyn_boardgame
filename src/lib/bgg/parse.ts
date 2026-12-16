@@ -182,9 +182,42 @@ export function parseThingXml(xml: string): BggGame | null {
     readNumber(item.maxplaytime) ??
     readNumber(item.minplaytime);
 
+  // BGG renvoie `averageweight = 0` pour un jeu que personne n'a encore noté.
+  // C'est une absence de donnée, pas une complexité de 0 : sans ce filtre, tous
+  // les jeux non notés atterriraient dans la tranche « la plus simple ».
+  const rawWeight = readNumber(ratings?.averageweight);
+  const weight =
+    rawWeight !== null && rawWeight >= 1 && rawWeight <= 5
+      ? Math.round(rawWeight * 100) / 100
+      : null;
+
+  // `type="boardgameexpansion"` sur la fiche elle-même.
+  const itemType = readAttr(item, "@_type") === "boardgameexpansion"
+    ? "expansion"
+    : "base";
+
+  // Liens « cette fiche est une extension de … ». BGG utilise le même type de
+  // lien dans les deux sens : sur un jeu de base, ces liens pointent vers ses
+  // extensions ; sur une extension, vers son ou ses jeux de base. On ne les
+  // retient donc que lorsque la fiche courante est elle-même une extension.
+  const expansionOf =
+    itemType === "expansion"
+      ? asArray(item.link)
+          .filter((node) => readAttr(node, "@_type") === "boardgameexpansion")
+          .map((node) => toNumber(readAttr(node, "@_id")))
+          .filter((value): value is number => value !== null && value > 0)
+          .map((value) => Math.trunc(value))
+      : [];
+
   const candidate = {
     bggId: Math.trunc(id),
     name,
+    type: itemType,
+    weight,
+    minAge: toPositiveInt(readNumber(item.minage)),
+    minPlaytime: toPositiveInt(readNumber(item.minplaytime)),
+    maxPlaytime: toPositiveInt(readNumber(item.maxplaytime)),
+    expansionOf: Array.from(new Set(expansionOf)),
     year: normalizeYear(readNumber(item.yearpublished)),
     description: cleanBggText(
       typeof item.description === "string"

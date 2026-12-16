@@ -21,14 +21,22 @@ export function gameRowToBggGame(row: GameRow): BggGame {
   return {
     bggId: row.bgg_id,
     name: row.name,
+    type: row.type === "expansion" ? "expansion" : "base",
     year: row.year,
     description: row.description,
     imageUrl: row.image_url,
     thumbnailUrl: row.thumbnail_url,
     rating: row.rating === null ? null : Number(row.rating),
+    weight: row.weight === null ? null : Number(row.weight),
+    minAge: row.min_age,
     minPlayers: row.min_players,
     maxPlayers: row.max_players,
     playingTime: row.playing_time,
+    minPlaytime: row.min_playtime,
+    maxPlaytime: row.max_playtime,
+    // Les rattachements d'extensions vivent dans leur propre table ; ils ne
+    // sont pas portés par la ligne `games`.
+    expansionOf: [],
   };
 }
 
@@ -44,14 +52,19 @@ export async function cacheGame(game: BggGame): Promise<void> {
     {
       bgg_id: game.bggId,
       name: game.name,
+      type: game.type,
       year: game.year,
       description: game.description,
       image_url: game.imageUrl,
       thumbnail_url: game.thumbnailUrl,
       rating: game.rating,
+      weight: game.weight,
+      min_age: game.minAge,
       min_players: game.minPlayers,
       max_players: game.maxPlayers,
       playing_time: game.playingTime,
+      min_playtime: game.minPlaytime,
+      max_playtime: game.maxPlaytime,
       cached_at: new Date().toISOString(),
     },
     { onConflict: "bgg_id" },

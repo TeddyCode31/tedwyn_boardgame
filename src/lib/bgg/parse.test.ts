@@ -39,6 +39,23 @@ describe("parseThingXml", () => {
     expect(game?.thumbnailUrl).toContain("cf.geekdo-images.com");
   });
 
+  it("extrait les métadonnées de filtrage", () => {
+    const game = parseThingXml(fixture("thing.xml"));
+
+    expect(game).toMatchObject({
+      type: "base",
+      minPlaytime: 40,
+      maxPlaytime: 70,
+    });
+    // La fiche ne porte ni averageweight ni minage : on attend explicitement
+    // `null`, et surtout pas 0 — une absence de donnée n'est pas une valeur.
+    expect(game?.weight).toBeNull();
+    expect(game?.minAge).toBeNull();
+    // Un jeu de base ne déclare aucun rattachement, même s'il liste ses
+    // propres extensions dans ses <link>.
+    expect(game?.expansionOf).toEqual([]);
+  });
+
   it("décode les entités et retire le HTML de la description", () => {
     const game = parseThingXml(fixture("thing.xml"));
     const description = game?.description ?? "";
