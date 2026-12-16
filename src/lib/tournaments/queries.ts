@@ -48,7 +48,12 @@ type CollectionRow = {
   bgg_id: number | null;
   custom_name: string | null;
   duration: GameDuration | null;
-  games: { name: string; image_url: string | null; thumbnail_url: string | null } | null;
+  games: {
+    name: string;
+    type: string | null;
+    image_url: string | null;
+    thumbnail_url: string | null;
+  } | null;
   game_options?: {
     label: string;
     kind: "boolean" | "choice";
@@ -174,7 +179,7 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
   const { data, error } = await supabase
     .from("collection_items")
     .select(
-      "id, bgg_id, custom_name, duration, games(name, image_url, thumbnail_url), game_options(label, kind, choices, position)",
+      "id, bgg_id, custom_name, duration, games(name, type, image_url, thumbnail_url), game_options(label, kind, choices, position)",
     )
     .order("created_at", { ascending: false });
 
@@ -183,18 +188,100 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
     return [];
   }
 
-  return ((data ?? []) as unknown as CollectionRow[]).map((row) => ({
-    id: row.id,
-    name: row.custom_name ?? row.games?.name ?? "Jeu sans nom",
-    imageUrl: row.games?.image_url ?? row.games?.thumbnail_url ?? null,
-    duration: row.duration,
-    bggId: row.bgg_id,
-    options: [...(row.game_options ?? [])]
+  const rows = (data ?? []) as unknown as CollectionRow[];
+
+  // Les extensions possédées ne sont pas des jeux jouables en soi : elles sont
+  // retirées de la liste et réinjectées comme options du jeu de base.
+  const baseRows = rows.filter((row) => row.games?.type !== "expansion");
+  const ownedExpansions = rows.filter(
+    (row) => row.games?.type === "expansion" && row.bgg_id !== null,
+  );
+
+  // bgg_id du jeu de base → extensions possédées qui s'y rattachent.
+  const expansionsByBase = await groupOwnedExpansionsByBase(ownedExpansions);
+
+  return baseRows.map((row) => {
+    const userOptions = [...(row.game_options ?? [])]
       .sort((a, b) => a.position - b.position)
       .map((option) => ({
         label: option.label,
         kind: option.kind,
         choices: option.choices ?? [],
-      })),
-  }));
+        source: "option" as const,
+      }));
+
+    const expansionOptions = (
+      row.bgg_id === null ? [] : (expansionsByBase.get(row.bgg_id) ?? [])
+    ).map((name) => ({
+      label: name,
+      kind: "boolean" as const,
+      choices: [],
+      source: "expansion" as const,
+    }));
+
+    return {
+      id: row.id,
+      name: row.custom_name ?? row.games?.name ?? "Jeu sans nom",
+      imageUrl: row.games?.image_url ?? row.games?.thumbnail_url ?? null,
+      duration: row.duration,
+      bggId: row.bgg_id,
+      options: [...userOptions, ...expansionOptions],
+    };
+  });
+}
+
+/**
+ * Regroupe les extensions possédées par identifiant de jeu de base.
+ *
+ * Ne consulte que les extensions déjà présentes dans la collection de
+ * l'utilisateur courant : aucune extension d'un autre utilisateur ne peut
+ * remonter ici, et aucune extension non possédée n'est proposée.
+ */
+async function groupOwnedExpansionsByBase(
+  ownedExpansions: CollectionRow[],
+): Promise<Map<number, string[]>> {
+  const grouped = new Map<number, string[]>();
+  if (ownedExpansions.length === 0) return grouped;
+
+  const supabase = await createClient();
+  if (!supabase) return grouped;
+
+  const expansionIds = ownedExpansions
+    .map((row) => row.bgg_id)
+    .filter((id): id is number => id !== null);
+
+  const { data, error } = await supabase
+    .from("game_expansions")
+    .select("expansion_bgg_id, base_bgg_id")
+    .in("expansion_bgg_id", expansionIds);
+
+  if (error) {
+    console.error("[MeepleTable] groupOwnedExpansionsByBase :", error.message);
+    return grouped;
+  }
+
+  const nameByExpansionId = new Map<number, string>();
+  for (const row of ownedExpansions) {
+    if (row.bgg_id !== null) {
+      nameByExpansionId.set(
+        row.bgg_id,
+        row.custom_name ?? row.games?.name ?? "Extension",
+      );
+    }
+  }
+
+  for (const link of data ?? []) {
+    const name = nameByExpansionId.get(link.expansion_bgg_id);
+    if (!name) continue;
+
+    const current = grouped.get(link.base_bgg_id) ?? [];
+    if (!current.includes(name)) current.push(name);
+    grouped.set(link.base_bgg_id, current);
+  }
+
+  for (const [, names] of grouped) {
+    names.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  }
+
+  return grouped;
 }

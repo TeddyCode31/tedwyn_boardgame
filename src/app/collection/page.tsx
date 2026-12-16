@@ -72,8 +72,18 @@ export default async function CollectionPage({
   const sort = parseSort(params.tri);
 
   const items = await listCollectionItems();
-  const filtered = duration ? items.filter((item) => item.duration === duration) : items;
+
+  // Les extensions restent dans la collection (on sait qu'on les possède) mais
+  // ne sont pas des jeux autonomes : elles sortent de la grille principale et
+  // sont regroupées à part, puis proposées en option lors d'un match.
+  const baseGames = items.filter((item) => !item.isExpansion);
+  const expansions = items.filter((item) => item.isExpansion);
+
+  const filtered = duration
+    ? baseGames.filter((item) => item.duration === duration)
+    : baseGames;
   const visible = sortItems(filtered, sort);
+  const visibleExpansions = sortItems(expansions, sort);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
@@ -164,6 +174,23 @@ export default async function CollectionPage({
               </a>
             </div>
           )}
+
+          {visibleExpansions.length > 0 ? (
+            <section className="mt-14">
+              <h2 className="font-display text-paper text-xl font-semibold">
+                Extensions possédées
+              </h2>
+              <p className="text-paper/60 mt-1.5 max-w-xl text-sm leading-relaxed">
+                Elles ne se jouent pas seules : au lancement d&apos;un match, chacune
+                est proposée en option sur son jeu de base, décochée par défaut.
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleExpansions.map((item) => (
+                  <CollectionCard key={item.id} item={item} />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </>
       ) : (
         <div className="border-felt-line mt-10 rounded-sm border border-dashed px-6 py-14 text-center">

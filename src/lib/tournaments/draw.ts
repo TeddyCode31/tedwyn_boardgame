@@ -27,12 +27,17 @@ export type DrawableOption = {
   label: string;
   kind: "boolean" | "choice";
   choices: string[];
+  source?: "option" | "expansion";
 };
 
 /**
  * Tire les réglages au hasard :
  * - booléen : 50/50 « Oui » / « Non » ;
  * - choix : équiprobable parmi les valeurs proposées.
+ *
+ * Les extensions font exception : elles sont proposées dans l'écran de match
+ * mais jamais sélectionnées automatiquement. On joue par défaut sans elles, et
+ * c'est aux joueurs de les cocher.
  */
 export function drawSettings(
   options: readonly DrawableOption[],
@@ -41,6 +46,11 @@ export function drawSettings(
   const settings: Record<string, string> = {};
 
   for (const option of options) {
+    if (option.source === "expansion") {
+      settings[option.label] = "Non";
+      continue;
+    }
+
     if (option.kind === "boolean") {
       settings[option.label] = random() < 0.5 ? "Non" : "Oui";
       continue;

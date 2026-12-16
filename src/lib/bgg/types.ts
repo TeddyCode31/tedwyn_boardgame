@@ -32,8 +32,12 @@ export const bggGameSchema = z.object({
   playingTime: z.number().int().positive().nullable(),
   minPlaytime: z.number().int().positive().nullable(),
   maxPlaytime: z.number().int().positive().nullable(),
-  /** Identifiants BGG des jeux de base auxquels cette extension se rattache. */
-  expansionOf: z.array(z.number().int().positive()),
+  /**
+   * Identifiants BGG liés par une relation d'extension, dans le sens que BGG
+   * a renvoyé : les jeux de base si cette fiche est une extension, ses
+   * extensions si c'est un jeu de base. Voir `parseThingXml`.
+   */
+  expansionLinks: z.array(z.number().int().positive()),
 });
 
 export type BggGame = z.infer<typeof bggGameSchema>;

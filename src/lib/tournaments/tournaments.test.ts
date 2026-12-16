@@ -168,6 +168,22 @@ describe("drawSettings", () => {
     { label: "Plateau", kind: "choice" as const, choices: ["Eau", "Terre"] },
   ];
 
+  it("ne sélectionne jamais une extension au hasard", () => {
+    const withExpansion = [
+      {
+        label: "Pearlbrook",
+        kind: "boolean" as const,
+        choices: [],
+        source: "expansion" as const,
+      },
+    ];
+
+    // Même avec un hasard qui choisirait « Oui » pour un booléen ordinaire,
+    // une extension reste décochée : on joue par défaut sans elle.
+    expect(drawSettings(withExpansion, () => 0.99)).toEqual({ Pearlbrook: "Non" });
+    expect(drawSettings(withExpansion, () => 0)).toEqual({ Pearlbrook: "Non" });
+  });
+
   it("tire un booléen et un choix", () => {
     const values = [0.2, 0.9];
     let index = 0;

@@ -51,9 +51,8 @@ describe("parseThingXml", () => {
     // `null`, et surtout pas 0 — une absence de donnée n'est pas une valeur.
     expect(game?.weight).toBeNull();
     expect(game?.minAge).toBeNull();
-    // Un jeu de base ne déclare aucun rattachement, même s'il liste ses
-    // propres extensions dans ses <link>.
-    expect(game?.expansionOf).toEqual([]);
+    // Les liens d'extension sont conservés bruts, sans être orientés ici.
+    expect(game?.expansionLinks).toEqual([]);
   });
 
   it("décode les entités et retire le HTML de la description", () => {

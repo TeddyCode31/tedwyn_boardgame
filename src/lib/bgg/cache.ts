@@ -36,7 +36,7 @@ export function gameRowToBggGame(row: GameRow): BggGame {
     maxPlaytime: row.max_playtime,
     // Les rattachements d'extensions vivent dans leur propre table ; ils ne
     // sont pas portés par la ligne `games`.
-    expansionOf: [],
+    expansionLinks: [],
   };
 }
 
@@ -72,6 +72,43 @@ export async function cacheGame(game: BggGame): Promise<void> {
 
   if (error) {
     console.error("[MeepleTable] cacheGame :", error.message);
+    return;
+  }
+
+  await cacheExpansionLinks(game);
+}
+
+/**
+ * Enregistre les rattachements extension ↔ jeu de base.
+ *
+ * BGG renvoie le même type de lien dans les deux sens : on oriente donc la
+ * relation d'après le type de la fiche courante. Mettre les deux sens en cache
+ * rend le rattachement indépendant de l'ordre d'import — qu'on rencontre
+ * d'abord l'extension ou son jeu de base, le lien finit par exister.
+ */
+async function cacheExpansionLinks(game: BggGame): Promise<void> {
+  if (game.expansionLinks.length === 0) return;
+
+  const admin = createAdminClient();
+  if (!admin) return;
+
+  const rows = game.expansionLinks
+    .filter((linked) => linked !== game.bggId)
+    .map((linked) =>
+      game.type === "expansion"
+        ? { expansion_bgg_id: game.bggId, base_bgg_id: linked }
+        : { expansion_bgg_id: linked, base_bgg_id: game.bggId },
+    );
+
+  if (rows.length === 0) return;
+
+  const { error } = await admin
+    .from("game_expansions")
+    .upsert(rows, { onConflict: "expansion_bgg_id,base_bgg_id", ignoreDuplicates: true });
+
+  if (error) {
+    // Non bloquant : le jeu reste utilisable, seul le rattachement manque.
+    console.error("[MeepleTable] cacheExpansionLinks :", error.message);
   }
 }
 

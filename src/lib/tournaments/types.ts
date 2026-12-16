@@ -41,15 +41,27 @@ export type TournamentOverview = TournamentHeader & {
   leaderNames: string[];
 };
 
+export type MatchOptionSource = "option" | "expansion";
+
+export type MatchOption = {
+  label: string;
+  kind: "boolean" | "choice";
+  choices: string[];
+  /**
+   * `option` : réglage saisi par l'utilisateur sur la fiche du jeu.
+   * `expansion` : extension possédée, proposée automatiquement.
+   *
+   * Les extensions sont proposées mais jamais pré-sélectionnées ni tirées au
+   * sort : on joue par défaut sans elles.
+   */
+  source: MatchOptionSource;
+};
+
 export type CollectionGameForMatch = {
   id: string;
   name: string;
   imageUrl: string | null;
   duration: GameDuration | null;
   bggId: number | null;
-  options: {
-    label: string;
-    kind: "boolean" | "choice";
-    choices: string[];
-  }[];
+  options: MatchOption[];
 };

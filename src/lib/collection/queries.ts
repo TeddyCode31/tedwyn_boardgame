@@ -11,6 +11,7 @@ import type {
 
 type GameJoin = {
   name: string;
+  type: string | null;
   year: number | null;
   image_url: string | null;
   thumbnail_url: string | null;
@@ -64,6 +65,9 @@ function mapSummary(row: ItemRow): CollectionItemSummary {
     duration: row.duration,
     bggId: row.bgg_id,
     isCustom: row.bgg_id === null,
+    // Un jeu saisi à la main n'a pas de type BGG : il est toujours considéré
+    // comme un jeu de base.
+    isExpansion: game?.type === "expansion",
     optionCount: row.game_options?.length ?? 0,
     createdAt: row.created_at,
   };

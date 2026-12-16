@@ -196,18 +196,18 @@ export function parseThingXml(xml: string): BggGame | null {
     ? "expansion"
     : "base";
 
-  // Liens « cette fiche est une extension de … ». BGG utilise le même type de
-  // lien dans les deux sens : sur un jeu de base, ces liens pointent vers ses
-  // extensions ; sur une extension, vers son ou ses jeux de base. On ne les
-  // retient donc que lorsque la fiche courante est elle-même une extension.
-  const expansionOf =
-    itemType === "expansion"
-      ? asArray(item.link)
-          .filter((node) => readAttr(node, "@_type") === "boardgameexpansion")
-          .map((node) => toNumber(readAttr(node, "@_id")))
-          .filter((value): value is number => value !== null && value > 0)
-          .map((value) => Math.trunc(value))
-      : [];
+  // Liens de type `boardgameexpansion`, conservés bruts.
+  //
+  // BGG emploie le même type de lien dans les deux sens : sur un jeu de base
+  // ils désignent ses extensions, sur une extension ils désignent son ou ses
+  // jeux de base. On ne tranche donc pas ici — c'est l'appelant qui oriente la
+  // relation d'après `type`. Conserver les deux sens permet de reconstruire le
+  // rattachement quelle que soit la fiche rencontrée en premier.
+  const expansionLinks = asArray(item.link)
+    .filter((node) => readAttr(node, "@_type") === "boardgameexpansion")
+    .map((node) => toNumber(readAttr(node, "@_id")))
+    .filter((value): value is number => value !== null && value > 0)
+    .map((value) => Math.trunc(value));
 
   const candidate = {
     bggId: Math.trunc(id),
@@ -217,7 +217,7 @@ export function parseThingXml(xml: string): BggGame | null {
     minAge: toPositiveInt(readNumber(item.minage)),
     minPlaytime: toPositiveInt(readNumber(item.minplaytime)),
     maxPlaytime: toPositiveInt(readNumber(item.maxplaytime)),
-    expansionOf: Array.from(new Set(expansionOf)),
+    expansionLinks: Array.from(new Set(expansionLinks)),
     year: normalizeYear(readNumber(item.yearpublished)),
     description: cleanBggText(
       typeof item.description === "string"

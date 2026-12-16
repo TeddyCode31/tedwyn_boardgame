@@ -29,6 +29,12 @@ export type CollectionItemSummary = {
   duration: GameDuration | null;
   bggId: number | null;
   isCustom: boolean;
+  /**
+   * Fiche marquée « extension » par BoardGameGeek. Une extension reste un
+   * élément de collection à part entière (on sait qu'on la possède), mais elle
+   * n'est pas présentée comme un jeu autonome et n'est jamais tirée au sort.
+   */
+  isExpansion: boolean;
   optionCount: number;
   createdAt: string;
 };

@@ -99,6 +99,24 @@ export type Database = {
           },
         ];
       };
+      game_expansions: {
+        Row: {
+          expansion_bgg_id: number;
+          base_bgg_id: number;
+          created_at: string;
+        };
+        Insert: {
+          expansion_bgg_id: number;
+          base_bgg_id: number;
+          created_at?: string;
+        };
+        Update: {
+          expansion_bgg_id?: number;
+          base_bgg_id?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       games: {
         Row: {
           bgg_id: number;

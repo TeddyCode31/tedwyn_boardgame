@@ -188,8 +188,13 @@ export function MatchLauncher({
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {selected.options.map((option) => (
                 <div key={option.label} className="space-y-1.5">
-                  <span className="text-ink-soft block text-xs font-semibold">
+                  <span className="text-ink-soft flex items-center gap-1.5 text-xs font-semibold">
                     {option.label}
+                    {option.source === "expansion" ? (
+                      <span className="label-mono border-brass-dark/40 text-brass-dark rounded-full border px-1.5 py-0.5 text-[0.5rem]">
+                        Extension
+                      </span>
+                    ) : null}
                   </span>
                   {option.kind === "boolean" ? (
                     <div className="flex gap-2">

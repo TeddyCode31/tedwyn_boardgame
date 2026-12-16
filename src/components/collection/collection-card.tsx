@@ -40,6 +40,12 @@ export function CollectionCard({ item }: { item: CollectionItemSummary }) {
               {DURATION_LABELS[item.duration]}
             </span>
           ) : null}
+
+          {item.isExpansion ? (
+            <span className="label-mono border-brass-dark/40 bg-brass/90 text-ink absolute top-3 right-3 rounded-full border px-2.5 py-1 text-[0.55rem]">
+              Extension
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-1 flex-col p-4">
