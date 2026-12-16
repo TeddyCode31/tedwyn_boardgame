@@ -39,7 +39,7 @@ import type { CollectionOption } from "@/lib/collection/types";
 
 const optionFormSchema = z
   .object({
-    label: z.string().trim().min(1, "Le nom du réglage est obligatoire.").max(60),
+    label: z.string().trim().min(1, "The setting name is required.").max(60),
     kind: z.enum(["boolean", "choice"]),
     choices: z.string().trim().max(400).optional(),
   })
@@ -51,7 +51,7 @@ const optionFormSchema = z
         .map((choice) => choice.trim())
         .filter(Boolean).length >= 2,
     {
-      message: "Indiquez au moins deux choix, séparés par des virgules.",
+      message: "Enter at least two choices, separated by commas.",
       path: ["choices"],
     },
   );
@@ -59,7 +59,7 @@ const optionFormSchema = z
 type OptionFormValues = z.infer<typeof optionFormSchema>;
 
 function describeOption(option: CollectionOption): string {
-  if (option.kind === "boolean") return "Oui / Non";
+  if (option.kind === "boolean") return "Yes / No";
   return option.choices.join(" · ");
 }
 
@@ -104,7 +104,7 @@ export function OptionsManager({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Réglage ajouté.");
+      toast.success("Setting added.");
       form.reset({ label: "", kind: "boolean", choices: "" });
       setOpen(false);
       router.refresh();
@@ -119,7 +119,7 @@ export function OptionsManager({
     setDeletingId(null);
 
     if (result.ok) {
-      toast.success("Réglage supprimé.");
+      toast.success("Setting deleted.");
       router.refresh();
     } else {
       toast.error(result.error);
@@ -145,7 +145,7 @@ export function OptionsManager({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Supprimer le réglage ${option.label}`}
+                aria-label={`Delete setting ${option.label}`}
                 onClick={() => handleDelete(option.id)}
                 disabled={deletingId !== null}
                 className="text-ink-faint hover:bg-destructive/10 hover:text-destructive shrink-0"
@@ -165,7 +165,7 @@ export function OptionsManager({
             className="text-ink-faint mt-0.5 size-4 shrink-0"
             aria-hidden="true"
           />
-          Aucun réglage pour ce jeu. Ajoutez ses extensions, plateaux ou variantes.
+          No settings for this game. Add its expansions, boards or variants.
         </p>
       )}
 
@@ -173,14 +173,14 @@ export function OptionsManager({
         <DialogTrigger asChild>
           <Button variant="outline" size="sm" className="gap-1.5">
             <Plus className="size-3.5" aria-hidden="true" />
-            Ajouter un réglage
+            Add a setting
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Nouveau réglage</DialogTitle>
+            <DialogTitle>New setting</DialogTitle>
             <DialogDescription>
-              Un booléen (oui/non) ou un choix parmi plusieurs options.
+              A yes/no toggle or a choice among several options.
             </DialogDescription>
           </DialogHeader>
 
@@ -191,9 +191,9 @@ export function OptionsManager({
                 name="label"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nom du réglage</FormLabel>
+                    <FormLabel>Setting name</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Extension Pearlbrook" autoFocus />
+                      <Input {...field} placeholder="Pearlbrook expansion" autoFocus />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -213,8 +213,8 @@ export function OptionsManager({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="boolean">Oui / Non</SelectItem>
-                        <SelectItem value="choice">Choix multiple</SelectItem>
+                        <SelectItem value="boolean">Yes / No</SelectItem>
+                        <SelectItem value="choice">Multiple choice</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -228,12 +228,12 @@ export function OptionsManager({
                   name="choices"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Choix possibles</FormLabel>
+                      <FormLabel>Possible choices</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Eau, Terre, Air" />
+                        <Input {...field} placeholder="Water, Land, Air" />
                       </FormControl>
                       <FormDescription>
-                        Séparez les choix par des virgules.
+                        Separate choices with commas.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -246,7 +246,7 @@ export function OptionsManager({
                   {pending ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   ) : null}
-                  Ajouter
+                  Add
                 </Button>
               </DialogFooter>
             </form>

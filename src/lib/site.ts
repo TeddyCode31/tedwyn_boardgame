@@ -1,8 +1,8 @@
 export const SITE = {
   name: "MeepleTable",
-  tagline: "Carnet de parties",
+  tagline: "Game night log",
   description:
-    "Collection de jeux de société, tournois entre amis et statistiques de parties.",
+    "Board game collection, tournaments with friends and match statistics.",
   contactEmail: "contact@meepletable.app",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;

@@ -16,13 +16,13 @@ export class BggError extends Error {
 
 export class BggNotConfiguredError extends BggError {
   constructor() {
-    super("BGG_API_TOKEN n'est pas configuré sur le serveur.");
+    super("BGG_API_TOKEN is not configured on the server.");
     this.name = "BggNotConfiguredError";
   }
 }
 
 export class BggParseError extends BggError {
-  constructor(message = "La réponse de BoardGameGeek est illisible.") {
+  constructor(message = "The BoardGameGeek response could not be read.") {
     super(message);
     this.name = "BggParseError";
   }
@@ -41,8 +41,8 @@ function backoffDelay(attempt: number): number {
 }
 
 /**
- * File d'attente : BGG demande des requêtes séquentielles, sans rafales.
- * Chaque instance de serveur sérialise ses appels.
+ * Request queue: BGG asks for sequential requests, without bursts.
+ * Each server instance serialises its own calls.
  */
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -56,15 +56,15 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
 }
 
 export type BggFetchOptions = {
-  /** Durée de mise en cache du fetch Next (en secondes). 0 = pas de cache. */
+  /** Next fetch cache duration in seconds. 0 = no cache. */
   revalidate?: number;
 };
 
 /**
- * Appelle l'API XML2 de BoardGameGeek avec :
- * - le token Bearer (jamais côté client) ;
- * - des requêtes séquentielles ;
- * - un retry avec backoff sur 202 (en préparation), 429 et 5xx.
+ * Calls the BoardGameGeek XML2 API with:
+ * - the Bearer token (never client-side);
+ * - sequential requests;
+ * - retry with backoff on 202 (preparing), 429 and 5xx.
  */
 export async function fetchBggXml(
   path: string,
@@ -97,11 +97,11 @@ export async function fetchBggXml(
       } catch (cause) {
         if (attempt === DEFAULT_MAX_ATTEMPTS) {
           throw new BggError(
-            "BoardGameGeek est injoignable. Réessayez dans un instant.",
+            "BoardGameGeek is unreachable. Try again in a moment.",
             503,
           );
         }
-        console.warn("[MeepleTable] BGG fetch échoué, nouvelle tentative :", cause);
+        console.warn("[MeepleTable] BGG fetch failed, retrying:", cause);
         await sleep(backoffDelay(attempt));
         continue;
       }
@@ -115,14 +115,14 @@ export async function fetchBggXml(
 
       if (!retryable) {
         throw new BggError(
-          `BoardGameGeek a répondu ${response.status}.`,
+          `BoardGameGeek responded with ${response.status}.`,
           response.status,
         );
       }
 
       if (attempt === DEFAULT_MAX_ATTEMPTS) {
         throw new BggError(
-          "BoardGameGeek ne répond pas pour le moment. Réessayez plus tard.",
+          "BoardGameGeek is not responding right now. Try again later.",
           response.status,
         );
       }
@@ -136,6 +136,6 @@ export async function fetchBggXml(
       await sleep(delay);
     }
 
-    throw new BggError("BoardGameGeek est indisponible.", 503);
+    throw new BggError("BoardGameGeek is unavailable.", 503);
   });
 }

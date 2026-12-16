@@ -57,7 +57,7 @@ function mapSummary(row: ItemRow): CollectionItemSummary {
 
   return {
     id: row.id,
-    name: row.custom_name ?? game?.name ?? "Jeu sans nom",
+    name: row.custom_name ?? game?.name ?? "Unnamed game",
     imageUrl: row.custom_image_url ?? game?.image_url ?? game?.thumbnail_url ?? null,
     year: game?.year ?? null,
     rating:
@@ -67,8 +67,8 @@ function mapSummary(row: ItemRow): CollectionItemSummary {
     playingTime: game?.playing_time ?? null,
     bggId: row.bgg_id,
     isCustom: row.bgg_id === null,
-    // Un jeu saisi à la main n'a pas de type BGG : il est toujours considéré
-    // comme un jeu de base.
+    // A manually added game has no BGG type: it is always treated as a base
+    // game.
     isExpansion: game?.type === "expansion",
     optionCount: row.game_options?.length ?? 0,
     createdAt: row.created_at,
@@ -85,7 +85,7 @@ export async function listCollectionItems(): Promise<CollectionItemSummary[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("[MeepleTable] listCollectionItems :", error.message);
+    console.error("[MeepleTable] listCollectionItems:", error.message);
     return [];
   }
 
@@ -106,7 +106,7 @@ export async function getCollectionItem(
     .maybeSingle();
 
   if (error) {
-    console.error("[MeepleTable] getCollectionItem :", error.message);
+    console.error("[MeepleTable] getCollectionItem:", error.message);
     return null;
   }
 

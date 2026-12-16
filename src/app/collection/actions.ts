@@ -14,18 +14,18 @@ const manualGameSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Le nom du jeu est obligatoire.")
-    .max(140, "Le nom du jeu est trop long."),
+    .min(1, "The game name is required.")
+    .max(140, "The game name is too long."),
   imageUrl: z
     .string()
     .trim()
     .max(500)
     .refine(
       (value) => value === "" || /^https?:\/\/\S+$/i.test(value),
-      "L'adresse de l'image doit commencer par http:// ou https://.",
+      "The image URL must start with http:// or https://.",
     )
     .optional(),
-  notes: z.string().trim().max(2000, "Les notes sont trop longues.").optional(),
+  notes: z.string().trim().max(2000, "The notes are too long.").optional(),
 });
 
 const itemPatchSchema = z.object({
@@ -37,13 +37,13 @@ const optionSchema = z
     label: z
       .string()
       .trim()
-      .min(1, "Le nom du réglage est obligatoire.")
-      .max(60, "Le nom du réglage est trop long."),
+      .min(1, "The setting name is required.")
+      .max(60, "The setting name is too long."),
     kind: z.enum(["boolean", "choice"]),
     choices: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   })
   .refine((value) => value.kind === "boolean" || (value.choices?.length ?? 0) >= 2, {
-    message: "Un réglage à choix doit proposer au moins deux options.",
+    message: "A choice setting must offer at least two options.",
     path: ["choices"],
   });
 
@@ -55,7 +55,7 @@ type SupabaseContext = {
 async function getContext(): Promise<SupabaseContext | { error: string }> {
   const supabase = await createClient();
   if (!supabase) {
-    return { error: "Supabase n'est pas configuré sur cette installation." };
+    return { error: "Supabase is not configured on this installation." };
   }
 
   const {
@@ -63,7 +63,7 @@ async function getContext(): Promise<SupabaseContext | { error: string }> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Vous devez être connecté pour modifier votre collection." };
+    return { error: "You must be signed in to change your collection." };
   }
 
   return { supabase, userId: user.id };
@@ -80,14 +80,14 @@ function revalidateCollection(itemId?: string) {
   if (itemId) revalidatePath(`/collection/${itemId}`);
 }
 
-/** Ajoute un jeu BoardGameGeek à la collection (fiche mise en cache). */
+/** Adds a BoardGameGeek game to the collection (sheet cached). */
 export async function addBggGameToCollection(bggId: number): Promise<ActionResult> {
   const context = await getContext();
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsedId = z.number().int().positive().safeParse(bggId);
   if (!parsedId.success) {
-    return { ok: false, error: "Identifiant de jeu invalide." };
+    return { ok: false, error: "Invalid game id." };
   }
 
   try {
@@ -100,17 +100,17 @@ export async function addBggGameToCollection(bggId: number): Promise<ActionResul
 
     if (error) {
       if (error.code === "23505") {
-        return { ok: false, error: "Ce jeu est déjà dans votre collection." };
+        return { ok: false, error: "This game is already in your collection." };
       }
       if (error.code === "23503") {
         return {
           ok: false,
           error:
-            "Le cache des jeux n'est pas accessible (clé SUPABASE_SERVICE_ROLE_KEY manquante).",
+            "The game cache is not accessible (missing SUPABASE_SERVICE_ROLE_KEY).",
         };
       }
-      console.error("[MeepleTable] addBggGameToCollection :", error.message);
-      return { ok: false, error: "Impossible d'ajouter ce jeu. Réessayez." };
+      console.error("[MeepleTable] addBggGameToCollection:", error.message);
+      return { ok: false, error: "Could not add this game. Please try again." };
     }
 
     revalidateCollection();
@@ -119,12 +119,12 @@ export async function addBggGameToCollection(bggId: number): Promise<ActionResul
     if (error instanceof BggError) {
       return { ok: false, error: error.message };
     }
-    console.error("[MeepleTable] addBggGameToCollection :", error);
-    return { ok: false, error: "Impossible de récupérer la fiche du jeu." };
+    console.error("[MeepleTable] addBggGameToCollection:", error);
+    return { ok: false, error: "Could not fetch the game sheet." };
   }
 }
 
-/** Ajoute un jeu saisi à la main (mode dégradé sans BGG). */
+/** Adds a manually entered game (degraded mode without BGG). */
 export async function addManualGame(input: {
   name: string;
   imageUrl?: string;
@@ -137,7 +137,7 @@ export async function addManualGame(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Les informations du jeu sont invalides.",
+      error: parsed.error.issues[0]?.message ?? "The game information is invalid.",
     };
   }
 
@@ -149,15 +149,15 @@ export async function addManualGame(input: {
   });
 
   if (error) {
-    console.error("[MeepleTable] addManualGame :", error.message);
-    return { ok: false, error: "Impossible d'ajouter ce jeu. Réessayez." };
+    console.error("[MeepleTable] addManualGame:", error.message);
+    return { ok: false, error: "Could not add this game. Please try again." };
   }
 
   revalidateCollection();
   return { ok: true };
 }
 
-/** Met à jour la durée et/ou les notes d'une fiche. */
+/** Updates a game sheet's notes. */
 export async function updateCollectionItem(
   itemId: string,
   patch: { notes?: string | null },
@@ -169,7 +169,7 @@ export async function updateCollectionItem(
   const parsedPatch = itemPatchSchema.safeParse(patch);
 
   if (!parsedId.success || !parsedPatch.success) {
-    return { ok: false, error: "Les modifications sont invalides." };
+    return { ok: false, error: "The changes are invalid." };
   }
 
   const update: TablesUpdate<"collection_items"> = {};
@@ -183,21 +183,21 @@ export async function updateCollectionItem(
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] updateCollectionItem :", error.message);
-    return { ok: false, error: "Impossible d'enregistrer les modifications." };
+    console.error("[MeepleTable] updateCollectionItem:", error.message);
+    return { ok: false, error: "Could not save the changes." };
   }
 
   revalidateCollection(parsedId.data);
   return { ok: true };
 }
 
-/** Supprime une fiche de la collection. */
+/** Removes an item from the collection. */
 export async function deleteCollectionItem(itemId: string): Promise<ActionResult> {
   const context = await getContext();
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsedId = z.string().uuid().safeParse(itemId);
-  if (!parsedId.success) return { ok: false, error: "Fiche introuvable." };
+  if (!parsedId.success) return { ok: false, error: "Card not found." };
 
   const { error } = await context.supabase
     .from("collection_items")
@@ -205,15 +205,15 @@ export async function deleteCollectionItem(itemId: string): Promise<ActionResult
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] deleteCollectionItem :", error.message);
-    return { ok: false, error: "Impossible de supprimer cette fiche." };
+    console.error("[MeepleTable] deleteCollectionItem:", error.message);
+    return { ok: false, error: "Could not delete this card." };
   }
 
   revalidateCollection();
   return { ok: true };
 }
 
-/** Ajoute un réglage optionnel à une fiche. */
+/** Adds an optional setting to a game sheet. */
 export async function addGameOption(
   itemId: string,
   input: { label: string; kind: "boolean" | "choice"; choices?: string[] },
@@ -228,8 +228,8 @@ export async function addGameOption(
     return {
       ok: false,
       error: parsed.success
-        ? "Fiche introuvable."
-        : (parsed.error.issues[0]?.message ?? "Réglage invalide."),
+        ? "Card not found."
+        : (parsed.error.issues[0]?.message ?? "Invalid setting."),
     };
   }
 
@@ -253,15 +253,15 @@ export async function addGameOption(
   });
 
   if (error) {
-    console.error("[MeepleTable] addGameOption :", error.message);
-    return { ok: false, error: "Impossible d'ajouter ce réglage." };
+    console.error("[MeepleTable] addGameOption:", error.message);
+    return { ok: false, error: "Could not add this setting." };
   }
 
   revalidateCollection(parsedId.data);
   return { ok: true };
 }
 
-/** Supprime un réglage optionnel. */
+/** Deletes an optional setting. */
 export async function deleteGameOption(
   optionId: string,
   itemId: string,
@@ -273,7 +273,7 @@ export async function deleteGameOption(
   const parsedItem = z.string().uuid().safeParse(itemId);
 
   if (!parsedOption.success || !parsedItem.success) {
-    return { ok: false, error: "Réglage introuvable." };
+    return { ok: false, error: "Setting not found." };
   }
 
   const { error } = await context.supabase
@@ -282,8 +282,8 @@ export async function deleteGameOption(
     .eq("id", parsedOption.data);
 
   if (error) {
-    console.error("[MeepleTable] deleteGameOption :", error.message);
-    return { ok: false, error: "Impossible de supprimer ce réglage." };
+    console.error("[MeepleTable] deleteGameOption:", error.message);
+    return { ok: false, error: "Could not delete this setting." };
   }
 
   revalidateCollection(parsedItem.data);

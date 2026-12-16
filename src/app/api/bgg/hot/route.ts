@@ -5,8 +5,8 @@ import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/b
 export const dynamic = "force-dynamic";
 
 /**
- * Proxy serveur de la liste « hot » BoardGameGeek.
- * Le fetch Next met la réponse en cache une heure.
+ * Server proxy for the BoardGameGeek "hot" list.
+ * The Next fetch caches the response for one hour.
  */
 export async function GET() {
   const denied = await requireUser();

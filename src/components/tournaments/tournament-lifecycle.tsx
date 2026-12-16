@@ -44,10 +44,10 @@ export function TournamentLifecycle({
 
   const targetReached = playedCount >= targetGames;
 
-  // La suppression est irréversible et emporte tout l'historique des parties :
-  // on exige une confirmation tapée dès qu'il y a quelque chose à perdre.
+  // Deletion is irreversible and wipes the whole match history: a typed
+  // confirmation is required as soon as there is something to lose.
   const needsTypedConfirm = playedCount > 0;
-  const canDelete = !needsTypedConfirm || deleteConfirm.trim() === "SUPPRIMER";
+  const canDelete = !needsTypedConfirm || deleteConfirm.trim() === "DELETE";
 
   async function handleDelete() {
     if (!canDelete) return;
@@ -58,7 +58,7 @@ export function TournamentLifecycle({
 
     if (result.ok) {
       setDeleteOpen(false);
-      toast.success("Tournoi supprimé.");
+      toast.success("Tournament deleted.");
       router.push("/tournaments");
       router.refresh();
     } else {
@@ -72,7 +72,7 @@ export function TournamentLifecycle({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Tournoi clôturé. Le palmarès est figé.");
+      toast.success("Tournament closed. The honours board is locked in.");
       setCloseOpen(false);
       router.refresh();
     } else {
@@ -83,7 +83,7 @@ export function TournamentLifecycle({
   async function handleExtend() {
     const parsed = Number.parseInt(newTarget, 10);
     if (!Number.isInteger(parsed) || parsed <= targetGames) {
-      toast.error(`Indiquez un nombre supérieur à ${targetGames}.`);
+      toast.error(`Enter a number greater than ${targetGames}.`);
       return;
     }
 
@@ -92,7 +92,7 @@ export function TournamentLifecycle({
     setPending(false);
 
     if (result.ok) {
-      toast.success(`Tournoi prolongé à ${parsed} parties.`);
+      toast.success(`Tournament extended to ${parsed} matches.`);
       setExtendOpen(false);
       router.refresh();
     } else {
@@ -111,16 +111,16 @@ export function TournamentLifecycle({
       <DialogTrigger asChild>
         <Button variant="destructive" size="sm" className="gap-1.5">
           <Trash2 className="size-3.5" aria-hidden="true" />
-          Supprimer
+          Delete
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Supprimer ce tournoi ?</DialogTitle>
+          <DialogTitle>Delete this tournament?</DialogTitle>
           <DialogDescription>
             {playedCount > 0
-              ? `Les ${playedCount} parties enregistrées, les joueurs et le classement seront définitivement perdus. Votre collection de jeux n'est pas affectée.`
-              : "Ce tournoi et ses joueurs seront définitivement supprimés. Votre collection de jeux n'est pas affectée."}
+              ? `The ${playedCount} recorded match${playedCount === 1 ? "" : "es"}, the players and the standings will be permanently lost. Your game collection is not affected.`
+              : "This tournament and its players will be permanently deleted. Your game collection is not affected."}
           </DialogDescription>
         </DialogHeader>
 
@@ -130,7 +130,7 @@ export function TournamentLifecycle({
               htmlFor="delete-confirm"
               className="label-mono text-ink-faint block text-[0.6rem]"
             >
-              Tapez SUPPRIMER pour confirmer
+              Type DELETE to confirm
             </label>
             <Input
               id="delete-confirm"
@@ -148,7 +148,7 @@ export function TournamentLifecycle({
             onClick={() => setDeleteOpen(false)}
             disabled={pending}
           >
-            Annuler
+            Cancel
           </Button>
           <Button
             variant="destructive"
@@ -159,7 +159,7 @@ export function TournamentLifecycle({
             {pending ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
             ) : null}
-            Supprimer définitivement
+            Delete permanently
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -171,15 +171,15 @@ export function TournamentLifecycle({
       <div className="border-brass-dark/30 bg-brass/10 rounded-sm border px-4 py-4">
         <p className="label-mono text-brass-dark flex items-center gap-1.5 text-[0.6rem]">
           <Trophy className="size-3.5" aria-hidden="true" />
-          Tournoi clôturé
+          Tournament closed
         </p>
         <p className="font-display text-ink mt-1.5 text-lg font-semibold">
           {winnerNames.length > 0
-            ? `Vainqueur${winnerNames.length > 1 ? "s" : ""} : ${winnerNames.join(", ")}`
-            : "Aucun vainqueur désigné"}
+            ? `Winner${winnerNames.length > 1 ? "s" : ""}: ${winnerNames.join(", ")}`
+            : "No winner declared"}
         </p>
         <p className="text-ink-soft mt-1 text-xs">
-          Le tournoi reste consultable en lecture seule.
+          The tournament remains available in read-only mode.
         </p>
         <div className="mt-3">{deleteDialog}</div>
       </div>
@@ -196,12 +196,12 @@ export function TournamentLifecycle({
     >
       <p className="label-mono text-ink-faint flex items-center gap-1.5 text-[0.6rem]">
         <Flag className="text-brass-dark size-3.5" aria-hidden="true" />
-        {targetReached ? "Objectif atteint" : "Gestion du tournoi"}
+        {targetReached ? "Target reached" : "Tournament management"}
       </p>
       <p className="text-ink-soft mt-1.5 text-sm">
         {targetReached
-          ? `${playedCount} parties sur ${targetGames} : vous pouvez clôturer le tournoi ou prolonger l'aventure.`
-          : `${playedCount} parties sur ${targetGames}. Vous pouvez prolonger ou clôturer quand vous voulez.`}
+          ? `${playedCount} of ${targetGames} matches: you can close the tournament or extend it.`
+          : `${playedCount} of ${targetGames} matches. You can extend or close it whenever you like.`}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -213,15 +213,15 @@ export function TournamentLifecycle({
               className="gap-1.5"
             >
               <Trophy className="size-3.5" aria-hidden="true" />
-              Clôturer le tournoi
+              Close tournament
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
-              <DialogTitle>Clôturer le tournoi ?</DialogTitle>
+              <DialogTitle>Close this tournament?</DialogTitle>
               <DialogDescription>
-                Le classement sera figé et le tournoi passera en lecture seule. Vous
-                pourrez toujours le prolonger plus tard.
+                The standings will be locked in and the tournament will become
+                read-only. You can still extend it later.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -230,13 +230,13 @@ export function TournamentLifecycle({
                 onClick={() => setCloseOpen(false)}
                 disabled={pending}
               >
-                Annuler
+                Cancel
               </Button>
               <Button onClick={handleClose} disabled={pending}>
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : null}
-                Clôturer
+                Close
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -246,14 +246,14 @@ export function TournamentLifecycle({
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5">
               <CalendarPlus className="size-3.5" aria-hidden="true" />
-              Prolonger
+              Extend
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
-              <DialogTitle>Prolonger le tournoi</DialogTitle>
+              <DialogTitle>Extend the tournament</DialogTitle>
               <DialogDescription>
-                Augmentez le nombre de parties prévues. Le tournoi reste actif.
+                Increase the number of planned matches. The tournament stays active.
               </DialogDescription>
             </DialogHeader>
             <div>
@@ -261,7 +261,7 @@ export function TournamentLifecycle({
                 htmlFor="new-target"
                 className="label-mono text-ink-faint mb-1.5 block text-[0.6rem]"
               >
-                Nouvelles parties prévues
+                New planned matches
               </label>
               <Input
                 id="new-target"
@@ -279,13 +279,13 @@ export function TournamentLifecycle({
                 onClick={() => setExtendOpen(false)}
                 disabled={pending}
               >
-                Annuler
+                Cancel
               </Button>
               <Button onClick={handleExtend} disabled={pending}>
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : null}
-                Prolonger
+                Extend
               </Button>
             </DialogFooter>
           </DialogContent>

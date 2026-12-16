@@ -30,23 +30,16 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 const manualGameSchema = z.object({
-  name: z.string().trim().min(1, "Le nom du jeu est obligatoire.").max(140),
+  name: z.string().trim().min(1, "The game name is required.").max(140),
   imageUrl: z
     .string()
     .trim()
     .max(500)
     .refine(
       (value) => value === "" || /^https?:\/\/\S+$/i.test(value),
-      "L'adresse doit commencer par http:// ou https://.",
+      "The address must start with http:// or https://.",
     )
     .optional(),
   notes: z.string().trim().max(2000).optional(),
@@ -74,7 +67,7 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
     setPending(false);
 
     if (result.ok) {
-      toast.success("Jeu ajouté à votre collection.");
+      toast.success("Game added to your collection.");
       form.reset();
       setOpen(false);
       router.refresh();
@@ -89,15 +82,15 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
         {trigger ?? (
           <Button variant="outline" className="gap-2">
             <Plus className="size-4" aria-hidden="true" />
-            Ajouter à la main
+            Add by hand
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Ajouter un jeu à la main</DialogTitle>
+          <DialogTitle>Add a game by hand</DialogTitle>
           <DialogDescription>
-            Utile quand la fiche BoardGameGeek n&apos;est pas disponible.
+            Useful when the BoardGameGeek sheet is not available.
           </DialogDescription>
         </DialogHeader>
 
@@ -108,7 +101,7 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom du jeu</FormLabel>
+                  <FormLabel>Game name</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="Harmonies" autoFocus />
                   </FormControl>
@@ -122,11 +115,11 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image (facultatif)</FormLabel>
+                  <FormLabel>Image (optional)</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="https://…" inputMode="url" />
                   </FormControl>
-                  <FormDescription>Adresse https d&apos;une image.</FormDescription>
+                  <FormDescription>https address of an image.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -137,12 +130,12 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (facultatif)</FormLabel>
+                  <FormLabel>Notes (optional)</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
                       rows={2}
-                      placeholder="Une remarque, une variante…"
+                      placeholder="A remark, a variant…"
                     />
                   </FormControl>
                   <FormMessage />
@@ -155,7 +148,7 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : null}
-                Ajouter le jeu
+                Add game
               </Button>
             </DialogFooter>
           </form>

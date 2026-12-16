@@ -40,7 +40,7 @@ export function WinsByGameChart({
   if (data.length === 0) {
     return (
       <p className="border-ink/20 text-ink-soft rounded-sm border border-dashed px-4 py-10 text-center text-sm">
-        Aucune partie terminée : le graphique apparaîtra au premier résultat.
+        No finished match yet: the chart will appear after the first result.
       </p>
     );
   }
@@ -80,7 +80,7 @@ export function WinsByGameChart({
               const wins = typeof value === "number" ? value : Number(value ?? 0);
               const label =
                 players.find((player) => player.id === name)?.displayName ?? String(name);
-              return [`${wins} victoire${wins > 1 ? "s" : ""}`, label];
+              return [`${wins} win${wins === 1 ? "" : "s"}`, label];
             }}
           />
           <Legend
@@ -127,7 +127,7 @@ export function GameFilter({
           htmlFor="game-filter"
           className="label-mono text-ink-faint mb-1.5 block text-[0.6rem]"
         >
-          Détail sur un jeu
+          Breakdown for one game
         </label>
         <Select value={selected} onValueChange={setSelected}>
           <SelectTrigger id="game-filter" className="bg-paper w-full">
@@ -175,7 +175,7 @@ export function GameFilter({
                   />
                 </div>
                 <p className="text-ink-faint mt-1 text-[0.6rem]">
-                  {share}% des parties sur ce jeu
+                  {share}% of matches on this game
                 </p>
               </li>
             );
@@ -185,7 +185,7 @@ export function GameFilter({
 
       {row && row.draws > 0 ? (
         <p className="text-ink-faint text-xs">
-          {row.draws} égalité{row.draws > 1 ? "s" : ""} sur {row.gameName}.
+          {row.draws} draw{row.draws === 1 ? "" : "s"} for {row.gameName}.
         </p>
       ) : null}
     </div>

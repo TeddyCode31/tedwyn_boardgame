@@ -13,13 +13,13 @@ const tiltClasses: Record<Tilt, string> = {
 type PaperCardProps = {
   children: ReactNode;
   className?: string;
-  /** Légère inclinaison « fiche posée sur la table ». */
+  /** Slight tilt, like a card resting on the table. */
   tilt?: Tilt;
-  /** Trombone laiton en haut à droite. */
+  /** Brass paperclip in the top right corner. */
   paperclip?: boolean;
-  /** Amorces d'angle du cadre à double filet. */
+  /** Corner marks of the double-rule frame. */
   cornerMarks?: boolean;
-  /** Élément HTML racine (article par défaut). */
+  /** Root HTML element (article by default). */
   as?: ElementType;
 };
 

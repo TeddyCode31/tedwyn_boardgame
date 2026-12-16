@@ -15,13 +15,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 export function NotesEditor({ itemId, notes }: { itemId: string; notes: string | null }) {
   const [value, setValue] = useState(notes ?? "");
@@ -35,7 +28,7 @@ export function NotesEditor({ itemId, notes }: { itemId: string; notes: string |
     setPending(false);
 
     if (result.ok) {
-      toast.success("Notes enregistrées.");
+      toast.success("Notes saved.");
       router.refresh();
     } else {
       toast.error(result.error);
@@ -49,7 +42,7 @@ export function NotesEditor({ itemId, notes }: { itemId: string; notes: string |
         onChange={(event) => setValue(event.target.value)}
         rows={3}
         maxLength={2000}
-        placeholder="Une variante maison, un souvenir de partie…"
+        placeholder="A house variant, a memory from a game…"
         className="bg-paper"
       />
       <div className="flex items-center justify-between gap-3">
@@ -68,7 +61,7 @@ export function NotesEditor({ itemId, notes }: { itemId: string; notes: string |
           ) : (
             <Save className="size-3.5" aria-hidden="true" />
           )}
-          Enregistrer
+          Save
         </Button>
       </div>
     </div>
@@ -92,7 +85,7 @@ export function DeleteItemButton({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Jeu retiré de la collection.");
+      toast.success("Game removed from the collection.");
       setOpen(false);
       router.push("/collection");
     } else {
@@ -105,20 +98,20 @@ export function DeleteItemButton({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5">
           <Trash2 className="size-3.5" aria-hidden="true" />
-          Retirer
+          Remove
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Retirer « {itemName} » ?</DialogTitle>
+          <DialogTitle>Remove “{itemName}”?</DialogTitle>
           <DialogDescription>
-            Le jeu quittera votre collection et ne sera plus proposé pour vos matchs. Les
-            matchs déjà enregistrés restent lisibles.
+            The game will leave your collection and will no longer be offered for your
+            matches. Matches already recorded remain readable.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
-            Annuler
+            Cancel
           </Button>
           <Button
             onClick={handleDelete}
@@ -128,7 +121,7 @@ export function DeleteItemButton({
             {pending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : null}
-            Retirer le jeu
+            Remove game
           </Button>
         </DialogFooter>
       </DialogContent>

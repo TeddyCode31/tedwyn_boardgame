@@ -22,23 +22,23 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
-  name: z.string().trim().min(1, "Donnez un nom au tournoi.").max(120),
+  name: z.string().trim().min(1, "Give the tournament a name.").max(120),
   targetGames: z
     .string()
     .trim()
-    .min(1, "Indiquez le nombre de parties.")
+    .min(1, "Enter the number of matches.")
     .refine((value) => {
       const parsed = Number(value);
       return Number.isInteger(parsed) && parsed >= 1 && parsed <= 200;
-    }, "Indiquez un nombre entier entre 1 et 200."),
+    }, "Enter a whole number between 1 and 200."),
   players: z
     .array(
       z.object({
-        name: z.string().trim().min(1, "Le nom est obligatoire.").max(40),
+        name: z.string().trim().min(1, "The name is required.").max(40),
       }),
     )
-    .min(2, "Il faut au moins deux joueurs.")
-    .max(8, "Huit joueurs maximum."),
+    .min(2, "At least two players are needed.")
+    .max(8, "Eight players maximum."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -82,7 +82,7 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
     setPending(false);
 
     if (result.ok && result.id) {
-      toast.success("Tournoi créé. Que la meilleure main gagne !");
+      toast.success("Tournament created. May the best hand win!");
       router.push(`/tournaments/${result.id}`);
       router.refresh();
     } else if (!result.ok) {
@@ -100,12 +100,12 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="label-mono text-ink-faint">
-                  Nom du tournoi
+                  Tournament name
                 </FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="Le duel des dimanches"
+                    placeholder="Sunday showdown"
                     className="bg-paper h-11"
                     autoFocus
                   />
@@ -121,7 +121,7 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="label-mono text-ink-faint">
-                  Parties prévues
+                  Planned matches
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -142,9 +142,9 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-ink text-xl font-semibold">Les joueurs</h2>
+              <h2 className="font-display text-ink text-xl font-semibold">Players</h2>
               <p className="text-ink-soft mt-1 text-sm">
-                Vous êtes le joueur n°1. Les autres n&apos;ont pas besoin de compte.
+                You are player 1. The others do not need an account.
               </p>
             </div>
             <span className="label-mono text-ink-faint text-[0.6rem]">
@@ -170,11 +170,11 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
                   name={`players.${index}.name`}
                   render={({ field: inputField }) => (
                     <FormItem className="flex-1">
-                      <FormLabel className="sr-only">Nom du joueur {index + 1}</FormLabel>
+                      <FormLabel className="sr-only">Player {index + 1} name</FormLabel>
                       <FormControl>
                         <Input
                           {...inputField}
-                          placeholder={index === 0 ? "Votre nom" : "Nom du joueur"}
+                          placeholder={index === 0 ? "Your name" : "Player name"}
                           className="bg-paper h-11"
                         />
                       </FormControl>
@@ -186,14 +186,14 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
                 {index === 0 ? (
                   <span className="label-mono text-ink-faint mt-3 inline-flex shrink-0 items-center gap-1 text-[0.55rem]">
                     <UserRound className="size-3" aria-hidden="true" />
-                    Vous
+                    You
                   </span>
                 ) : (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={`Retirer le joueur ${index + 1}`}
+                    aria-label={`Remove player ${index + 1}`}
                     onClick={() => remove(index)}
                     disabled={fields.length <= 2}
                     className="text-ink-faint hover:bg-destructive/10 hover:text-destructive mt-0.5"
@@ -214,10 +214,10 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
             disabled={fields.length >= 8}
           >
             <Plus className="size-3.5" aria-hidden="true" />
-            Ajouter un joueur
+            Add a player
           </Button>
           <FormDescription className="mt-2 text-xs">
-            Entre 2 et 8 joueurs. Les noms restent modifiables plus tard.
+            Between 2 and 8 players. Names can still be changed later.
           </FormDescription>
         </div>
 
@@ -228,7 +228,7 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
             ) : (
               <Trophy className="size-4" aria-hidden="true" />
             )}
-            Lancer le tournoi
+            Start the tournament
           </Button>
           <Button
             type="button"
@@ -236,7 +236,7 @@ export function NewTournamentForm({ ownerName }: { ownerName: string }) {
             onClick={() => router.push("/tournaments")}
             disabled={pending}
           >
-            Annuler
+            Cancel
           </Button>
         </div>
       </form>

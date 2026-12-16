@@ -3,14 +3,14 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicConfig } from "@/lib/env";
 
 /**
- * Client Supabase côté navigateur (composants clients uniquement).
+ * Browser-side Supabase client (client components only).
  */
 export function createClient() {
   const config = getSupabasePublicConfig();
 
   if (!config) {
     throw new Error(
-      "Supabase n'est pas configuré : renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans .env.local.",
+      "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.",
     );
   }
 

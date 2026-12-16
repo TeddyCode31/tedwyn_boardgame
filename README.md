@@ -1,317 +1,185 @@
 # MeepleTable
 
-**MeepleTable** réunit la collection de jeux de société d'un foyer, les tournois organisés
-entre proches et les statistiques de chaque partie — dans un carnet de fiches bristol posé
-sur du feutre.
+**MeepleTable** brings a household's board game collection, tournaments between friends and
+match statistics together in a notebook of index cards resting on felt.
 
-- Collection enrichie par les données de BoardGameGeek (ou saisie à la main).
-- Tournois de 2 à 8 joueurs, sans compte pour les invités.
-- Matchs avec tirage au sort du jeu et de ses réglages, vainqueur en un clic.
-- Statistiques par tournoi : victoires, séries, jeux préférés.
-- Tendances de l'application (anonymes) et tendances BoardGameGeek.
+- Collection enriched with BoardGameGeek data (or entered by hand).
+- Tournaments for 2 to 8 players; guests need no account.
+- Matches with a random draw of game and settings, winner in one click.
+- Per-tournament stats: wins, streaks, favourite games.
+- Anonymous app trends and BoardGameGeek trending games.
 
-Interface en français, mobile-first, pensée pour être utilisée à table.
+English interface, mobile-first, designed to be used at the table.
 
----
+## 1. What you need
 
-## 1. Ce qu'il faut installer
+| Tool | Version | Purpose |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org) | 20+ | Run the app |
+| npm | bundled with Node | Install dependencies |
+| [Git](https://git-scm.com) | recent | Get the code |
+| [Supabase CLI](https://supabase.com/docs/guides/cli) | recent | Local database and migrations |
+| [Supabase](https://supabase.com) account | free | Host database and authentication |
+| [Vercel](https://vercel.com) account | free | Publish the site |
 
-| Outil                                                | Version conseillée | À quoi ça sert                                    |
-| ---------------------------------------------------- | ------------------ | ------------------------------------------------- |
-| [Node.js](https://nodejs.org)                        | 20 ou plus         | Faire tourner l'application                       |
-| npm                                                  | fourni avec Node   | Installer les dépendances                         |
-| [Git](https://git-scm.com)                           | récente            | Récupérer le code                                 |
-| [Supabase CLI](https://supabase.com/docs/guides/cli) | récente            | Créer la base locale et appliquer les migrations  |
-| Un compte [Supabase](https://supabase.com)           | gratuit            | Héberger la base de données et l'authentification |
-| Un compte [Vercel](https://vercel.com)               | gratuit            | Mettre le site en ligne                           |
+Not comfortable with a terminal? Follow the steps in order and copy commands one by one; each
+command is explained.
 
-> Vous n'êtes pas à l'aise avec le terminal ? Suivez les étapes dans l'ordre, en copiant
-> les commandes une par une. Chaque commande est expliquée.
-
----
-
-## 2. Installation en local
-
-### 2.1 Récupérer le projet
+## 2. Local setup
 
 ```bash
-git clone <url-du-depot> meepletable
+git clone <repository-url> meepletable
 cd meepletable
-```
-
-### 2.2 Installer les dépendances
-
-```bash
 npm install
-```
-
-### 2.3 Créer le fichier de configuration
-
-Copiez le modèle fourni :
-
-```bash
-# macOS / Linux
-cp .env.example .env.local
-
-# Windows (PowerShell)
-Copy-Item .env.example .env.local
-```
-
-Gardez ce fichier ouvert : il sera rempli à l'étape 3.
-
-### 2.4 Lancer l'application
-
-```bash
+cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Ouvrez <http://localhost:3000>. L'application démarre même sans base de données : la
-connexion et les données personnelles seront simplement indisponibles tant que Supabase
-n'est pas configuré.
+Open <http://localhost:3000>. The app starts even without a database: sign-in and personal
+data stay unavailable until Supabase is configured. Keep `.env.local` open for step 3.
 
----
+## 3. Create the Supabase project
 
-## 3. Créer le projet Supabase
+1. Sign in at <https://supabase.com/dashboard>, click **New project**, pick a name (e.g.
+   `meepletable`), a database password (write it down) and the nearest region; wait ~2 min.
+2. In **Project Settings -> API**, copy into `.env.local`:
+   - **Project URL** -> `NEXT_PUBLIC_SUPABASE_URL`
+   - **anon public** -> `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - **service_role** -> `SUPABASE_SERVICE_ROLE_KEY`
 
-### 3.1 Créer le projet
+Warning: the `service_role` key bypasses database security rules. Never publish it or use it
+in browser-executed code.
 
-1. Connectez-vous sur <https://supabase.com/dashboard>.
-2. Cliquez sur **New project**.
-3. Choisissez un nom (par exemple `meepletable`), un mot de passe de base de données
-   (notez-le), et la région la plus proche (par exemple `eu-west-3` pour Paris).
-4. Attendez la fin de la création (environ deux minutes).
+3. Apply the migrations in `supabase/migrations/` (versioned, authoritative, idempotent where
+   possible). With the Supabase CLI (recommended):
 
-### 3.2 Récupérer les clés
+   ```bash
+   supabase login
+   supabase link --project-ref <project-ref>
+   supabase db push
+   ```
 
-Dans le tableau de bord du projet : **Project Settings → API**.
+   The reference is in **Project Settings -> General -> Reference ID**. Without the CLI: open
+   **SQL Editor**, then copy/run each file in `supabase/migrations/` in alphabetical order.
+   Apply SQL **before** deploying code that depends on it; `database.types.ts` is kept in sync
+   in the same commit.
 
-- **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
-- **anon public** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- **service_role** → `SUPABASE_SERVICE_ROLE_KEY`
+4. Enable email sign-in in **Authentication -> Providers -> Email**: enable **Email** and keep
+   **magic link** on (the main method). In **Authentication -> URL Configuration**, set Site
+   URL to `http://localhost:3000` locally (then the Vercel URL in production) and Redirect
+   URLs to `http://localhost:3000/auth/callback` plus the production equivalent.
 
-⚠️ La clé `service_role` contourne les règles de sécurité de la base. Elle ne doit
-**jamais** être publiée ni utilisée dans du code exécuté par le navigateur.
+### Google sign-in (optional)
 
-### 3.3 Appliquer les migrations
+Google sign-in needs **three consistent settings** across two consoles. If one is missing,
+"Continue with Google" fails — the most common failure, and not a code issue.
 
-Les migrations SQL versionnées se trouvent dans `supabase/migrations/`. Deux méthodes :
+1. **Google Cloud Console** -> *APIs & Services* -> *Credentials* -> OAuth 2.0 Client ID
+   (Web application): _Authorised redirect URIs_ must contain **exactly**
+   `https://<project-ref>.supabase.co/auth/v1/callback`. This is **Supabase's** URL, not your
+   site's; if missing, Google rejects before the consent screen (`redirect_uri_mismatch`).
+2. **Supabase** -> *Authentication* -> *Providers* -> *Google*: enable the provider and paste
+   the **Client ID** and **Client Secret** from step 1. A disabled provider fails at click time.
+3. **Supabase** -> *Authentication* -> *URL Configuration* -> *Redirect URLs*: add
+   `https://<your-domain>/auth/callback` **and** `http://localhost:3000/auth/callback`. If the
+   return URL is absent, Supabase ignores it silently and redirects to the Site URL (home page,
+   signed out, no error).
 
-**Avec la Supabase CLI (recommandé)**
+**Vercel previews.** Each preview has a unique hostname that cannot be allow-listed. The app
+uses `NEXT_PUBLIC_SITE_URL` as the return origin in production: set it in Vercel to the
+production URL. Consequence: Google sign-in works only on the production domain; magic links
+work everywhere. On failure, the login screen shows the **technical detail** returned by
+Google or Supabase, distinguishing the three cases above.
 
-```bash
-supabase login
-supabase link --project-ref <reference-du-projet>
-supabase db push
-```
+## 4. BoardGameGeek (optional at first)
 
-La _reference_ du projet se trouve dans **Project Settings → General → Reference ID**.
+Since late 2025 the BGG API requires a token: register an application at
+<https://boardgamegeek.com/applications> (non-commercial use; approval can take days) and copy
+the token to `BGG_API_TOKEN` in `.env.local`.
 
-**Sans la CLI**
+**Without a token the app remains usable**: search shows a clear message and offers manual
+game entry (name, image URL, notes). The token stays server-only; every request goes through
+Next.js Route Handlers/Server Actions. See [`docs/bgg-integration.md`](docs/bgg-integration.md)
+for rate limits, caching and attribution.
 
-1. Ouvrez **SQL Editor** dans le tableau de bord Supabase.
-2. Ouvrez chaque fichier de `supabase/migrations/` dans l'ordre alphabétique.
-3. Copiez son contenu dans l'éditeur et exécutez-le.
+## 5. Useful scripts
 
-### 3.4 Activer la connexion par e-mail
-
-Dans **Authentication → Providers → Email** :
-
-- Activez **Email**.
-- Laissez le **magic link** (lien magique) activé : c'est le mode de connexion principal.
-- Ajoutez l'URL du site dans **Authentication → URL Configuration** :
-  - Site URL : `http://localhost:3000` en local, puis l'URL Vercel en production.
-  - Redirect URLs : `http://localhost:3000/auth/callback` (et l'équivalent en production).
-
-### 3.5 Activer la connexion Google (facultatif)
-
-La connexion Google demande **trois réglages cohérents entre eux**, répartis sur deux
-consoles. Si un seul manque, le bouton « Continuer avec Google » échoue — c'est la panne
-la plus courante, et elle ne vient pas du code.
-
-1. **Google Cloud Console** → _APIs & Services_ → _Credentials_ → OAuth 2.0 Client ID
-   (type « Web application ») :
-   - _Authorised redirect URIs_ doit contenir **exactement** :
-     `https://<ref-projet>.supabase.co/auth/v1/callback`
-   - C'est l'URL de **Supabase**, pas celle de votre site. Si elle est absente, Google
-     refuse avant même d'afficher l'écran de consentement (`redirect_uri_mismatch`).
-2. **Supabase** → _Authentication_ → _Providers_ → _Google_ :
-   - Activez le fournisseur et collez le **Client ID** et le **Client Secret** obtenus
-     à l'étape 1. Un fournisseur désactivé produit une erreur dès le clic, sans quitter
-     le site.
-3. **Supabase** → _Authentication_ → _URL Configuration_ → _Redirect URLs_ :
-   - Ajoutez `https://<votre-domaine>/auth/callback` **et**
-     `http://localhost:3000/auth/callback`.
-   - Si l'URL de retour n'est pas dans cette liste, Supabase l'ignore sans rien signaler
-     et renvoie vers le Site URL : l'utilisateur retombe sur l'accueil, déconnecté, sans
-     message d'erreur.
-
-> **Déploiements de preview Vercel.** Chaque preview a un nom d'hôte unique qui ne peut
-> pas figurer dans la liste blanche. L'application utilise donc `NEXT_PUBLIC_SITE_URL`
-> comme origine de retour en production : renseignez-la dans les variables
-> d'environnement Vercel avec l'URL de production. Conséquence assumée : la connexion
-> Google ne fonctionne que sur le domaine de production, le lien magique fonctionne
-> partout.
-
-En cas d'échec, l'écran de connexion affiche désormais le **détail technique** renvoyé
-par Google ou Supabase sous le message d'erreur : c'est lui qui permet de distinguer les
-trois cas ci-dessus.
-
----
-
-## 4. BoardGameGeek (facultatif au début)
-
-Depuis fin 2025, l'API de BoardGameGeek demande un **token** :
-
-1. Créez une application sur <https://boardgamegeek.com/applications> (usage non
-   commercial). L'approbation peut prendre plusieurs jours.
-2. Copiez le token fourni dans `BGG_API_TOKEN` (fichier `.env.local`).
-
-**Sans token, l'application reste utilisable** : la recherche BoardGameGeek affiche un
-message clair et propose d'ajouter les jeux à la main (nom, image par URL, durée).
-
-Le token reste **exclusivement côté serveur** : toutes les requêtes passent par des Route
-Handlers Next.js.
-
----
-
-## 5. Scripts utiles
-
-| Commande               | Effet                                                |
-| ---------------------- | ---------------------------------------------------- |
-| `npm run dev`          | Serveur de développement sur <http://localhost:3000> |
-| `npm run build`        | Compilation de production                            |
-| `npm run start`        | Lance la version compilée                            |
-| `npm run lint`         | Vérifie le code avec ESLint                          |
-| `npm run typecheck`    | Vérifie les types TypeScript                         |
-| `npm run format`       | Formate le code avec Prettier                        |
-| `npm run format:check` | Vérifie le formatage sans modifier                   |
-| `npm test`             | Tests unitaires (parsing BGG, stats, tirage au sort) |
-| `npm run test:e2e`     | Test de bout en bout Playwright (voir section 6)     |
-| `npm run db:types`     | Régénère les types Supabase (projet lié)             |
-| `npm run db:test`      | Lance les tests RLS pgTAP (Supabase local)           |
-
----
+| Command | Effect |
+| --- | --- |
+| `npm run dev` | Dev server on <http://localhost:3000> |
+| `npm run build` / `npm run start` | Production build / run it |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript checks |
+| `npm run format` / `npm run format:check` | Prettier write / check |
+| `npm test` | Unit tests (BGG parsing, stats, draw, filters) |
+| `npm run test:e2e` | Playwright end-to-end test |
+| `npm run db:types` | Regenerate Supabase types (linked project) |
+| `npm run db:test` | pgTAP RLS tests (local Supabase) |
 
 ## 6. Tests
 
-### 6.1 Tests unitaires
+- **Unit:** `npm test` covers BGG XML parsing (fixtures), tournament stats, random draw of
+  games/settings and collection filters.
+- **RLS:** `supabase/tests/rls.test.sql` checks that one user neither sees nor changes another's
+  data. With a local Supabase: `supabase start` then `supabase test db`. Without Docker it
+  cannot run; the SQL is reviewed manually and RLS is enforced by Postgres in production.
+- **E2E:** `e2e/tournament.spec.ts` replays create tournament -> start match -> name winner ->
+  check standings. Prerequisites: reachable Supabase with migrations; `SUPABASE_SERVICE_ROLE_KEY`
+  in `.env.local` (setup creates test user `e2e@meepletable.test` and a minimal collection);
+  then `npx playwright install chromium` and `npm run test:e2e`. The test starts `npm run dev`
+  if nothing listens on port 3000. Target another URL with
+  `E2E_BASE_URL=https://... npm run test:e2e`.
 
-```bash
-npm test
-```
+## 7. Starter data (optional)
 
-Ils couvrent le parsing des réponses XML de BoardGameGeek (avec des fixtures), le calcul
-des statistiques de tournoi et le tirage au sort des jeux et des réglages.
+`supabase/seed.sql` adds the v1 collection (Everdell, Harmonies, Parks, etc.) and its known
+settings to the **first user** in `auth.users`. Create your account, then run the file in the
+SQL Editor or run `supabase db reset` locally. It is idempotent (no duplicates on rerun).
 
-### 6.2 Isolation des données (RLS)
+## 8. Deploying to Vercel
 
-Le fichier `supabase/tests/rls.test.sql` vérifie qu'un utilisateur ne voit ni ne modifie
-les données d'un autre. Avec une base Supabase locale :
+1. Push the code to GitHub (private or public).
+2. On <https://vercel.com/new>, import the repository; Vercel detects Next.js — keep defaults.
+3. In **Environment Variables**, add the same variables as `.env.local`:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `BGG_API_TOKEN`, and `NEXT_PUBLIC_SITE_URL` (the Vercel URL,
+   e.g. `https://meepletable.vercel.app`).
+4. Click **Deploy**.
+5. In Supabase -> **Authentication -> URL Configuration**, add the production URL (Site URL and
+   `/auth/callback` Redirect URL). Every `git push` then redeploys automatically.
 
-```bash
-supabase start
-supabase test db
-```
-
-Sans Docker, ces tests ne peuvent pas être exécutés : le SQL est relu manuellement et les
-règles RLS sont également appliquées en production par Postgres.
-
-### 6.3 Test de bout en bout (Playwright)
-
-Le test `e2e/tournament.spec.ts` rejoue le parcours principal : créer un tournoi, lancer
-un match, désigner le vainqueur et vérifier le classement.
-
-Prérequis :
-
-1. Un projet Supabase accessible avec les migrations appliquées.
-2. `SUPABASE_SERVICE_ROLE_KEY` dans `.env.local` (le script de préparation crée un
-   utilisateur de test `e2e@meepletable.test` et une collection minimale).
-3. Le navigateur Playwright :
-
-```bash
-npx playwright install chromium
-npm run test:e2e
-```
-
-Le test démarre automatiquement `npm run dev` s'il n'y a pas déjà un serveur sur le port 3000. Pour viser une autre URL : `E2E_BASE_URL=https://… npm run test:e2e`.
-
----
-
-## 7. Données de démonstration (facultatif)
-
-`supabase/seed.sql` ajoute la collection de la v1 (Everdell, Harmonies, Parks, etc.) et
-leurs réglages connus au **premier utilisateur** de `auth.users`.
-
-1. Créez votre compte dans l'application.
-2. Exécutez `supabase/seed.sql` dans le SQL Editor, ou lancez `supabase db reset` en local.
-
-Le script est idempotent : relancé, il ne crée pas de doublons.
-
----
-
-## 8. Déploiement sur Vercel
-
-1. Poussez le code sur GitHub (dépôt privé ou public).
-2. Sur <https://vercel.com/new>, importez le dépôt.
-3. Vercel détecte Next.js automatiquement : laissez les réglages par défaut.
-4. Dans **Environment Variables**, ajoutez les mêmes variables que dans `.env.local` :
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `BGG_API_TOKEN`
-   - `NEXT_PUBLIC_SITE_URL` (l'URL Vercel, par exemple `https://meepletable.vercel.app`)
-5. Cliquez sur **Deploy**.
-6. Retournez dans Supabase → **Authentication → URL Configuration** et ajoutez l'URL de
-   production (Site URL et Redirect URL `/auth/callback`).
-
-À chaque `git push`, Vercel redéploie automatiquement.
-
----
-
-## 9. Structure du projet
+## 9. Project structure
 
 ```
 src/
-  app/                 pages (App Router), Server Actions et Route Handlers
-    collection/        grille, fiche d'un jeu, actions CRUD
-    tournaments/       liste, création, tournoi, dashboard de stats
-    api/bgg/           proxys serveur BoardGameGeek (search, game, hot)
-  components/
-    collection/        recherche BGG, ajout manuel, réglages
-    design/            composants signature (fiche bristol, trombone, badge BGG)
-    layout/            en-tête, navigation, pied de page
-    tournaments/       lanceur de match, journal, graphiques
-    trends/            bouton « Ajouter à ma collection »
-    ui/                composants shadcn/ui
+  app/                 App Router pages, Server Actions, Route Handlers
+    collection/        grid, game sheet, CRUD actions
+    tournaments/       list, creation, tournament, stats dashboard
+    api/bgg/           server proxies for BoardGameGeek (search, game, hot)
+  components/          collection/, design/, layout/, tournaments/, trends/, ui/
   lib/
-    bgg/               client BoardGameGeek isolé (search, game, hot, cache)
-    collection/        requêtes et types de la collection
-    tournaments/       requêtes, stats, tirage au sort
-    trends/            agrégats anonymes et liste « hot »
-    supabase/          clients navigateur / serveur / admin, types
-    utils.ts           utilitaire cn()
-e2e/                   test Playwright du parcours tournoi
-supabase/
-  config.toml          configuration Supabase CLI
-  migrations/          migrations SQL versionnées
-  tests/               tests pgTAP d'isolation RLS
-  seed.sql             données de démonstration
+    bgg/               isolated BGG client (search, game, hot, cache)
+    collection/        collection queries, filters and types
+    tournaments/       queries, stats, random draw
+    trends/            anonymous aggregates and hot list
+    supabase/          browser / server / admin clients, types
+e2e/                   Playwright tournament journey test
+supabase/              config.toml, migrations/, tests/rls.test.sql, seed.sql
+docs/                  architecture.md, bgg-integration.md, original-brief.md
 ```
 
-### Direction artistique
+**Art direction:** colours, typography and shadows are tokens in `src/app/globals.css`:
+felt `#223227`, paper `#F2E9D3`, brass `#C08A2E`, ink `#2B2013`, eight player colours. Do not
+hard-code them in components. There is no dark mode.
 
-Les couleurs, typographies et ombres sont des **tokens** définis dans
-`src/app/globals.css` (variables CSS + `@theme` Tailwind) : feutre `#223227`, papier
-`#F2E9D3`, laiton `#C08A2E`, encre `#2B2013`, et huit couleurs de joueurs. Ne codez pas
-ces valeurs en dur dans les composants.
+Further reading: [`CLAUDE.md`](CLAUDE.md) (agent working rules),
+[`docs/architecture.md`](docs/architecture.md) (data-model rationale),
+[`docs/bgg-integration.md`](docs/bgg-integration.md), and
+[`docs/original-brief.md`](docs/original-brief.md).
 
----
+## 10. Credits
 
-## 10. Mentions
+Game data comes from **BoardGameGeek**, displayed without modification, for **non-commercial**
+use. The "Powered by BoardGameGeek" badge is shown near the relevant data. MeepleTable is
+neither affiliated with nor sponsored by BoardGameGeek.
 
-Les données de jeux proviennent de **BoardGameGeek**, affichées sans modification, dans le
-cadre d'un usage **non commercial**. Le badge « Powered by BoardGameGeek » est affiché à
-proximité des données concernées. MeepleTable n'est ni affilié ni sponsorisé par
-BoardGameGeek.
-
-MeepleTable — projet privé, usage non commercial.
+MeepleTable — private project, non-commercial use.

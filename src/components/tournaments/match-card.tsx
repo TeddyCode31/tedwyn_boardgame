@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatDateFR } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { playerBgClass, playerColorVar } from "@/lib/tournaments/player-colors";
 import type { TournamentMatch, TournamentPlayer } from "@/lib/tournaments/types";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,20 @@ function playerIndex(players: TournamentPlayer[], playerId: string): number {
   );
 }
 
+/**
+ * Historic matches stored boolean setting values as "Oui"/"Non" (before the
+ * English migration). They are mapped at display time so stored history is
+ * never rewritten.
+ */
+const HISTORIC_SETTING_VALUES: Record<string, string> = {
+  Oui: "Yes",
+  Non: "No",
+};
+
+function displaySettingValue(value: string): string {
+  return HISTORIC_SETTING_VALUES[value] ?? value;
+}
+
 function SettingsChips({ settings }: { settings: Record<string, string> }) {
   const entries = Object.entries(settings);
   if (entries.length === 0) return null;
@@ -50,7 +64,7 @@ function SettingsChips({ settings }: { settings: Record<string, string> }) {
           key={label}
           className="border-ink/12 bg-paper-shade/70 text-ink-soft rounded-full border px-2 py-0.5 text-[0.65rem]"
         >
-          {label} : <strong className="text-ink font-semibold">{value}</strong>
+          {label}: <strong className="text-ink font-semibold">{displaySettingValue(value)}</strong>
         </span>
       ))}
     </div>
@@ -77,7 +91,7 @@ export function MatchCard({
     setPendingWinner(null);
 
     if (result.ok) {
-      toast.success(winnerPlayerId ? "Victoire enregistrée." : "Égalité enregistrée.");
+      toast.success(winnerPlayerId ? "Win recorded." : "Draw recorded.");
       router.refresh();
     } else {
       toast.error(result.error);
@@ -94,8 +108,8 @@ export function MatchCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="label-mono text-ink-faint text-[0.55rem]">
-            {formatDateFR(match.playedAt)}
-            {match.isFinished ? "" : " · en cours"}
+            {formatDate(match.playedAt)}
+            {match.isFinished ? "" : " · in progress"}
           </p>
           <p className="font-display text-ink mt-1 truncate text-base font-semibold">
             {match.gameName}
@@ -119,12 +133,13 @@ export function MatchCard({
             ) : (
               <span className="border-ink/15 bg-paper-shade text-ink-soft inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
                 <Handshake className="size-3.5" aria-hidden="true" />
-                Égalité
+                Draw
               </span>
             )
           ) : (
             <span className="label-mono border-brass-dark/40 bg-paper text-brass-dark inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.55rem]">
-              <Play className="size-3" aria-hidden="true" />À clôturer
+              <Play className="size-3" aria-hidden="true" />
+              To finish
             </span>
           )}
 
@@ -136,7 +151,7 @@ export function MatchCard({
         <div className="mt-4">
           <p className="label-mono text-ink-faint mb-2 flex items-center gap-1.5 text-[0.55rem]">
             <Trophy className="text-brass-dark size-3.5" aria-hidden="true" />
-            Qui a gagné ?
+            Who won?
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {players.map((player, index) => (
@@ -169,7 +184,7 @@ export function MatchCard({
               ) : (
                 <Handshake className="size-4" aria-hidden="true" />
               )}
-              Égalité
+              Draw
             </button>
           </div>
         </div>
@@ -206,7 +221,7 @@ function EditMatchDialog({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Match corrigé.");
+      toast.success("Match updated.");
       setOpen(false);
       router.refresh();
     } else {
@@ -220,7 +235,7 @@ function EditMatchDialog({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Match supprimé.");
+      toast.success("Match deleted.");
       setOpen(false);
       router.refresh();
     } else {
@@ -234,7 +249,7 @@ function EditMatchDialog({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Corriger le match ${match.gameName}`}
+          aria-label={`Edit match ${match.gameName}`}
           className="text-ink-faint hover:text-ink"
         >
           <Pencil className="size-3.5" aria-hidden="true" />
@@ -242,9 +257,9 @@ function EditMatchDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Corriger le match</DialogTitle>
+          <DialogTitle>Edit match</DialogTitle>
           <DialogDescription>
-            {match.gameName} — modifiez la date ou le résultat, ou supprimez la partie.
+            {match.gameName} — change the date or result, or delete the match.
           </DialogDescription>
         </DialogHeader>
 
@@ -268,18 +283,18 @@ function EditMatchDialog({
 
           <div>
             <span className="label-mono text-ink-faint mb-1.5 block text-[0.6rem]">
-              Résultat
+              Result
             </span>
             <Select value={outcome} onValueChange={setOutcome}>
               <SelectTrigger className="bg-paper w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pending">Match en cours</SelectItem>
-                <SelectItem value="draw">Égalité</SelectItem>
+                <SelectItem value="pending">Match in progress</SelectItem>
+                <SelectItem value="draw">Draw</SelectItem>
                 {players.map((player) => (
                   <SelectItem key={player.id} value={player.id}>
-                    Victoire de {player.displayName}
+                    {player.displayName} wins
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -296,13 +311,13 @@ function EditMatchDialog({
             className="text-destructive hover:bg-destructive/10 gap-1.5"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
-            Supprimer
+            Delete
           </Button>
           <Button type="button" onClick={handleSave} disabled={pending}>
             {pending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : null}
-            Enregistrer
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -32,27 +32,27 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MeepleTable — collection, tournois et statistiques de jeux de société",
+    default: "MeepleTable — board game collection, tournaments and stats",
     template: "%s · MeepleTable",
   },
   description:
-    "MeepleTable réunit votre collection de jeux de société, vos tournois entre amis et les statistiques de vos parties, dans un carnet de fiches bristol.",
+    "MeepleTable brings together your board game collection, tournaments with friends and match statistics in a notebook of index cards.",
   applicationName: "MeepleTable",
-  keywords: ["jeux de société", "collection", "tournois", "statistiques", "board games"],
+  keywords: ["board games", "collection", "tournaments", "statistics"],
   openGraph: {
     type: "website",
-    locale: "fr_FR",
+    locale: "en_GB",
     siteName: "MeepleTable",
-    title: "MeepleTable — collection, tournois et statistiques de jeux de société",
+    title: "MeepleTable — board game collection, tournaments and stats",
     description:
-      "Votre collection, vos tournois, vos statistiques de parties — réunis dans un carnet de fiches bristol.",
+      "Your collection, your tournaments, your match stats — gathered in a notebook of index cards.",
     url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
     title: "MeepleTable",
     description:
-      "Votre collection, vos tournois, vos statistiques de parties de jeux de société.",
+      "Your board game collection, tournaments and match statistics.",
   },
   robots: { index: true, follow: true },
 };
@@ -67,22 +67,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html
-      lang="fr"
+      lang="en"
       className={`${fraunces.variable} ${newsreader.variable} ${spaceMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <a
-          href="#contenu"
+          href="#content"
           className="focus:bg-paper focus:text-ink sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:px-4 focus:py-2"
         >
-          Aller au contenu
+          Skip to content
         </a>
         <SiteHeader
           profile={
             profile ? { displayName: profile.displayName, email: profile.email } : null
           }
         />
-        <main id="contenu" className="flex-1">
+        <main id="content" className="flex-1">
           {children}
         </main>
         <SiteFooter />

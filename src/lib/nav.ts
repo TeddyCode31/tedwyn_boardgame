@@ -1,8 +1,8 @@
 export const NAV_ITEMS = [
-  { href: "/", label: "Accueil" },
+  { href: "/", label: "Home" },
   { href: "/collection", label: "Collection" },
-  { href: "/tournaments", label: "Tournois" },
-  { href: "/about", label: "À propos" },
+  { href: "/tournaments", label: "Tournaments" },
+  { href: "/about", label: "About" },
 ] as const;
 
 export function isActivePath(pathname: string, href: string) {

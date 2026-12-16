@@ -47,7 +47,7 @@ const matches: TournamentMatch[] = [
 ];
 
 describe("computeStandings", () => {
-  it("compte les victoires et les égalités sur les parties terminées", () => {
+  it("counts wins and draws over finished matches", () => {
     const standings = computeStandings(players, matches);
 
     expect(standings.map((s) => [s.playerId, s.wins, s.played, s.draws])).toEqual([
@@ -57,7 +57,7 @@ describe("computeStandings", () => {
     expect(standings[0].winRate).toBeCloseTo(33.3, 1);
   });
 
-  it("calcule la série en cours et la meilleure série", () => {
+  it("computes the current streak and best streak", () => {
     const standings = computeStandings(players, matches);
 
     for (const standing of standings) {
@@ -66,7 +66,7 @@ describe("computeStandings", () => {
     }
   });
 
-  it("trie par victoires puis par position", () => {
+  it("sorts by wins then by position", () => {
     const standings = computeStandings(players, [
       match({ winnerPlayerId: "p2" }),
       match({ winnerPlayerId: "p2" }),
@@ -79,7 +79,7 @@ describe("computeStandings", () => {
 });
 
 describe("computeGameBreakdown", () => {
-  it("agrège les victoires par jeu et par joueur", () => {
+  it("aggregates wins per game and per player", () => {
     const rows = computeGameBreakdown(players, matches);
 
     expect(rows).toHaveLength(2);
@@ -91,12 +91,12 @@ describe("computeGameBreakdown", () => {
     expect(parks?.draws).toBe(1);
   });
 
-  it("détermine le jeu le plus joué", () => {
+  it("finds the most played game", () => {
     const rows = computeGameBreakdown(players, matches);
     expect(mostPlayedGame(rows)?.gameName).toBe("Harmonies");
   });
 
-  it("trouve le jeu favori de chaque joueur", () => {
+  it("finds each player's favourite game", () => {
     const favourites = favouriteGamesByPlayer(players, matches);
     expect(favourites.get("p1")).toEqual({ gameName: "Harmonies", wins: 1 });
     expect(favourites.get("p2")).toEqual({ gameName: "Harmonies", wins: 1 });
@@ -104,12 +104,12 @@ describe("computeGameBreakdown", () => {
 });
 
 describe("tournamentWinners", () => {
-  it("retourne les joueurs à égalité en tête", () => {
+  it("returns players tied at the top", () => {
     const standings = computeStandings(players, matches);
     expect(tournamentWinners(standings).map((s) => s.playerId)).toEqual(["p1", "p2"]);
   });
 
-  it("ne désigne personne sans victoire", () => {
+  it("names nobody when there are no wins", () => {
     expect(tournamentWinners(computeStandings(players, []))).toEqual([]);
   });
 });
@@ -151,12 +151,12 @@ const games: CollectionGameForMatch[] = [
 ];
 
 describe("pickOne / drawGame", () => {
-  it("retourne null sur une liste vide", () => {
+  it("returns null on an empty list", () => {
     expect(pickOne([])).toBeNull();
     expect(drawGame([])).toBeNull();
   });
 
-  it("respecte les critères actifs", () => {
+  it("respects active criteria", () => {
     const midWeight = { includeMissingMetadata: true, weight: { min: 2, max: 3 } };
     expect(drawGame(games, midWeight, () => 0)?.name).toBe("Harmonies");
 
@@ -164,8 +164,8 @@ describe("pickOne / drawGame", () => {
     expect(drawGame(games, longGames, () => 0.99)?.name).toBe("Everdell");
   });
 
-  it("combine les critères avec un ET", () => {
-    // Harmonies satisfait la complexité mais pas la durée : plus rien ne sort.
+  it("combines criteria with AND", () => {
+    // Harmonies satisfies complexity but not playing time: nothing comes out.
     const impossible = {
       includeMissingMetadata: true,
       weight: { min: 2, max: 3 },
@@ -174,16 +174,16 @@ describe("pickOne / drawGame", () => {
     expect(drawGame(games, impossible, () => 0)).toBeNull();
   });
 
-  it("reste dans les bornes même avec random() = 1", () => {
+  it("stays within bounds even with random() = 1", () => {
     expect(pickOne(["a", "b", "c"], () => 1)).toBe("c");
   });
 
-  it("ne tire jamais une extension", () => {
+  it("never draws an expansion", () => {
     const onlyExpansion = [{ ...games[0], isExpansion: true }];
     expect(drawGame(onlyExpansion, undefined, () => 0)).toBeNull();
   });
 
-  it("garde les jeux sans métadonnée sauf demande contraire", () => {
+  it("keeps games without metadata unless asked otherwise", () => {
     const unknown = [{ ...games[0], weight: null }];
     const filters = { includeMissingMetadata: true, weight: { min: 3, max: 5 } };
     expect(drawGame(unknown, filters, () => 0)?.name).toBe("Sea Salt and Pepper");
@@ -196,10 +196,10 @@ describe("pickOne / drawGame", () => {
 describe("drawSettings", () => {
   const options = [
     { label: "Pearlbrook", kind: "boolean" as const, choices: [] },
-    { label: "Plateau", kind: "choice" as const, choices: ["Eau", "Terre"] },
+    { label: "Board", kind: "choice" as const, choices: ["Water", "Land"] },
   ];
 
-  it("ne sélectionne jamais une extension au hasard", () => {
+  it("never selects an expansion at random", () => {
     const withExpansion = [
       {
         label: "Pearlbrook",
@@ -209,28 +209,28 @@ describe("drawSettings", () => {
       },
     ];
 
-    // Même avec un hasard qui choisirait « Oui » pour un booléen ordinaire,
-    // une extension reste décochée : on joue par défaut sans elle.
-    expect(drawSettings(withExpansion, () => 0.99)).toEqual({ Pearlbrook: "Non" });
-    expect(drawSettings(withExpansion, () => 0)).toEqual({ Pearlbrook: "Non" });
+    // Even with a random source that would pick "Yes" for an ordinary boolean,
+    // an expansion stays unticked: we play without it by default.
+    expect(drawSettings(withExpansion, () => 0.99)).toEqual({ Pearlbrook: "No" });
+    expect(drawSettings(withExpansion, () => 0)).toEqual({ Pearlbrook: "No" });
   });
 
-  it("tire un booléen et un choix", () => {
+  it("draws a boolean and a choice", () => {
     const values = [0.2, 0.9];
     let index = 0;
     const settings = drawSettings(options, () => values[index++] ?? 0);
 
-    expect(settings).toEqual({ Pearlbrook: "Non", Plateau: "Terre" });
+    expect(settings).toEqual({ Pearlbrook: "No", Board: "Land" });
   });
 
-  it("tire « Oui » quand le hasard est au-dessus de 0,5", () => {
+  it('draws "Yes" when random is above 0.5', () => {
     const settings = drawSettings([options[0]], () => 0.8);
-    expect(settings.Pearlbrook).toBe("Oui");
+    expect(settings.Pearlbrook).toBe("Yes");
   });
 
-  it("ignore un choix sans valeur", () => {
+  it("ignores a choice with no value", () => {
     const settings = drawSettings(
-      [{ label: "Vide", kind: "choice", choices: [] }],
+      [{ label: "Empty", kind: "choice", choices: [] }],
       () => 0,
     );
     expect(settings).toEqual({});

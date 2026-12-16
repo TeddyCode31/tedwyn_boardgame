@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 
-/** Durée de validité du cache partagé des fiches de jeux. */
+/** Validity period of the shared game sheet cache. */
 const CACHE_MAX_AGE_DAYS = 30;
 
 type GameRow = Tables<"games">;
@@ -34,15 +34,15 @@ export function gameRowToBggGame(row: GameRow): BggGame {
     playingTime: row.playing_time,
     minPlaytime: row.min_playtime,
     maxPlaytime: row.max_playtime,
-    // Les rattachements d'extensions vivent dans leur propre table ; ils ne
-    // sont pas portés par la ligne `games`.
+    // Expansion links live in their own table; they are not carried by the
+    // `games` row.
     expansionLinks: [],
   };
 }
 
 /**
- * Écrit (ou rafraîchit) une fiche dans le cache partagé.
- * Nécessite la clé service role ; sans elle, on continue sans cache.
+ * Writes (or refreshes) a sheet in the shared cache.
+ * Requires the service role key; without it, we continue without caching.
  */
 export async function cacheGame(game: BggGame): Promise<void> {
   const admin = createAdminClient();
@@ -71,7 +71,7 @@ export async function cacheGame(game: BggGame): Promise<void> {
   );
 
   if (error) {
-    console.error("[MeepleTable] cacheGame :", error.message);
+    console.error("[MeepleTable] cacheGame:", error.message);
     return;
   }
 
@@ -79,12 +79,12 @@ export async function cacheGame(game: BggGame): Promise<void> {
 }
 
 /**
- * Enregistre les rattachements extension ↔ jeu de base.
+ * Stores expansion ↔ base game links.
  *
- * BGG renvoie le même type de lien dans les deux sens : on oriente donc la
- * relation d'après le type de la fiche courante. Mettre les deux sens en cache
- * rend le rattachement indépendant de l'ordre d'import — qu'on rencontre
- * d'abord l'extension ou son jeu de base, le lien finit par exister.
+ * BGG returns the same link type in both directions: we therefore orient the
+ * relation from the current sheet's type. Caching both directions makes the
+ * link independent of import order — whether we encounter the expansion or
+ * its base game first, the link eventually exists.
  */
 async function cacheExpansionLinks(game: BggGame): Promise<void> {
   if (game.expansionLinks.length === 0) return;
@@ -107,14 +107,14 @@ async function cacheExpansionLinks(game: BggGame): Promise<void> {
     .upsert(rows, { onConflict: "expansion_bgg_id,base_bgg_id", ignoreDuplicates: true });
 
   if (error) {
-    // Non bloquant : le jeu reste utilisable, seul le rattachement manque.
-    console.error("[MeepleTable] cacheExpansionLinks :", error.message);
+    // Non-blocking: the game remains usable, only the link is missing.
+    console.error("[MeepleTable] cacheExpansionLinks:", error.message);
   }
 }
 
 /**
- * Lit la fiche en cache si elle est fraîche, sinon interroge BGG
- * puis met le cache à jour.
+ * Reads the cached sheet if it is fresh, otherwise queries BGG and updates the
+ * cache.
  */
 export async function getGameWithCache(bggId: number): Promise<BggGame> {
   const supabase = await createClient();

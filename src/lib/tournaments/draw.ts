@@ -3,7 +3,7 @@ import type { CollectionGameForMatch } from "@/lib/tournaments/types";
 
 export type RandomSource = () => number;
 
-/** Choisit un élément au hasard (ou null si la liste est vide). */
+/** Picks a random item (or null when the list is empty). */
 export function pickOne<T>(
   items: readonly T[],
   random: RandomSource = Math.random,
@@ -14,11 +14,11 @@ export function pickOne<T>(
 }
 
 /**
- * Tire un jeu au sort parmi ceux qui satisfont les critères actifs.
+ * Draws a game at random from those satisfying the active criteria.
  *
- * Le pool est calculé par `drawablePool`, le même prédicat que la grille de
- * collection : il est donc impossible que le tirage propose un jeu que les
- * filtres viennent d'exclure. Les extensions en sont écartées d'office.
+ * The pool is computed by `drawablePool`, the same predicate as the collection
+ * grid: the draw therefore cannot offer a game the filters have just excluded.
+ * Expansions are excluded by default.
  */
 export function drawGame(
   games: readonly CollectionGameForMatch[],
@@ -36,13 +36,13 @@ export type DrawableOption = {
 };
 
 /**
- * Tire les réglages au hasard :
- * - booléen : 50/50 « Oui » / « Non » ;
- * - choix : équiprobable parmi les valeurs proposées.
+ * Draws settings at random:
+ * - boolean: 50/50 "Yes" / "No";
+ * - choice: equally likely among the proposed values.
  *
- * Les extensions font exception : elles sont proposées dans l'écran de match
- * mais jamais sélectionnées automatiquement. On joue par défaut sans elles, et
- * c'est aux joueurs de les cocher.
+ * Expansions are the exception: they are offered on the match screen but never
+ * selected automatically. We play without them by default, and players have to
+ * tick them.
  */
 export function drawSettings(
   options: readonly DrawableOption[],
@@ -52,12 +52,12 @@ export function drawSettings(
 
   for (const option of options) {
     if (option.source === "expansion") {
-      settings[option.label] = "Non";
+      settings[option.label] = "No";
       continue;
     }
 
     if (option.kind === "boolean") {
-      settings[option.label] = random() < 0.5 ? "Non" : "Oui";
+      settings[option.label] = random() < 0.5 ? "No" : "Yes";
       continue;
     }
 

@@ -36,7 +36,7 @@ export function UserMenu({
         <button
           type="button"
           className="border-brass/40 hover:bg-brass/10 focus-visible:outline-brass-light flex items-center gap-2 rounded-full border py-1 pr-2 pl-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-          aria-label={`Menu de ${displayName}`}
+          aria-label={`Menu for ${displayName}`}
         >
           <span className="bg-brass text-ink grid size-8 place-items-center rounded-full font-mono text-[0.7rem] font-bold">
             {initialsOf(displayName)}
@@ -59,13 +59,13 @@ export function UserMenu({
         <DropdownMenuItem asChild>
           <Link href="/collection" className="cursor-pointer">
             <Library className="size-4" aria-hidden="true" />
-            Ma collection
+            My collection
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/tournaments" className="cursor-pointer">
             <Trophy className="size-4" aria-hidden="true" />
-            Mes tournois
+            My tournaments
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -73,7 +73,7 @@ export function UserMenu({
           <DropdownMenuItem asChild variant="destructive">
             <button type="submit" className="w-full cursor-pointer">
               <LogOut className="size-4" aria-hidden="true" />
-              Se déconnecter
+              Sign out
             </button>
           </DropdownMenuItem>
         </form>

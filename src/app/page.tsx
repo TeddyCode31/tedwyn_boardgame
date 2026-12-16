@@ -12,26 +12,26 @@ const modules = [
   {
     number: "01",
     icon: Library,
-    title: "La collection",
-    text: "Ajoutez vos jeux en un clic, complétez-les avec BoardGameGeek ou à la main, rangez-les par durée et notez leurs réglages.",
+    title: "The collection",
+    text: "Add your games in one click, enrich them with BoardGameGeek or by hand, filter them by playing time and record their settings.",
     href: "/collection",
-    cta: "Voir ma collection",
+    cta: "View my collection",
   },
   {
     number: "02",
     icon: Dices,
-    title: "Les tournois",
-    text: "Deux à huit joueurs, un nombre de parties, et c'est parti. Tirage au sort du jeu et des réglages, vainqueur en un clic.",
+    title: "Tournaments",
+    text: "Two to eight players, a number of matches, and off you go. Random draw of the game and its settings, winner in one click.",
     href: "/tournaments",
-    cta: "Lancer un tournoi",
+    cta: "Start a tournament",
   },
   {
     number: "03",
     icon: BarChart3,
-    title: "Les statistiques",
-    text: "Victoires, séries en cours, jeux préférés : chaque tournoi raconte son histoire, match après match.",
+    title: "Statistics",
+    text: "Wins, current streaks, favourite games: every tournament tells its story, match after match.",
     href: "/tournaments",
-    cta: "Explorer les stats",
+    cta: "Explore stats",
   },
 ] as const;
 
@@ -49,29 +49,28 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-      {/* Héros */}
+      {/* Hero */}
       <section className="grid items-center gap-10 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
         <div className="space-y-7">
-          <p className="label-mono text-brass-light/80">Le carnet de parties</p>
+          <p className="label-mono text-brass-light/80">The game night log</p>
           <h1 className="font-display text-paper max-w-xl text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-            Vos jeux, vos tournois,
-            <span className="text-brass-light block">vos histoires de table.</span>
+            Your games, your tournaments,
+            <span className="text-brass-light block">your table stories.</span>
           </h1>
           <p className="text-paper/75 max-w-lg text-lg leading-relaxed">
-            MeepleTable rassemble votre collection, organise vos tournois entre amis et
-            garde la trace de chaque victoire — comme un carnet de fiches bristol posé sur
-            le feutre.
+            MeepleTable gathers your collection, runs tournaments with friends and keeps
+            track of every win — like a notebook of index cards resting on the felt.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={authenticated ? "/collection" : "/login"}
               className="btn-brass-solid"
             >
-              {authenticated ? "Reprendre mon carnet" : "Ouvrir mon carnet"}
+              {authenticated ? "Resume my notebook" : "Open my notebook"}
               <ArrowRight className="size-3.5" />
             </Link>
             <Link href={authenticated ? "/tournaments" : "/about"} className="btn-brass">
-              {authenticated ? "Voir mes tournois" : "À propos"}
+              {authenticated ? "View my tournaments" : "About"}
             </Link>
           </div>
         </div>
@@ -82,11 +81,11 @@ export default async function HomePage() {
             className="border-paper-border/40 bg-paper-shade/20 absolute inset-x-6 top-6 h-full rotate-[3deg] rounded-[3px] border"
           />
           <PaperCard tilt="right" paperclip className="px-7 pt-10 pb-7">
-            <p className="label-mono text-brass-dark">Fiche de match · n° 12</p>
+            <p className="label-mono text-brass-dark">Match card · no. 12</p>
             <h2 className="font-display text-ink mt-3 text-2xl leading-tight font-semibold">
               Harmonies
             </h2>
-            <p className="text-ink-soft mt-1 text-sm">Plateau Terre · 3 joueurs</p>
+            <p className="text-ink-soft mt-1 text-sm">Land board · 3 players</p>
 
             <div className="bg-ink/15 my-5 h-px w-full" />
 
@@ -96,7 +95,7 @@ export default async function HomePage() {
                   <span className="bg-player-1 size-2.5 rounded-full" />
                   Tedwyn
                 </span>
-                <span className="text-ink-soft font-mono text-xs">2 victoires</span>
+                <span className="text-ink-soft font-mono text-xs">2 wins</span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-ink flex items-center gap-2 text-sm">
@@ -104,26 +103,26 @@ export default async function HomePage() {
                   Emmalyn
                 </span>
                 <span className="text-player-2-ink font-mono text-xs font-bold">
-                  3 victoires
+                  3 wins
                 </span>
               </div>
             </div>
 
             <div className="border-ink/20 mt-6 flex items-center justify-between border-t border-dashed pt-4">
               <span className="label-mono text-ink-faint text-[0.6rem]">
-                Partie du 14/03/2026
+                Match of 14/03/2026
               </span>
               <span className="label-mono bg-brass text-ink rounded-full px-2.5 py-1 text-[0.55rem]">
-                Vainqueur
+                Winner
               </span>
             </div>
           </PaperCard>
         </div>
       </section>
 
-      {/* Accès rapide au tournoi actif */}
+      {/* Quick access to the active tournament */}
       {activeTournament ? (
-        <section aria-labelledby="tournoi-actif" className="pb-16">
+        <section aria-labelledby="active-tournament" className="pb-16">
           <PaperCard className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <span className="bg-brass/15 text-brass-dark grid size-10 shrink-0 place-items-center rounded-full">
@@ -131,18 +130,18 @@ export default async function HomePage() {
               </span>
               <div>
                 <p className="label-mono text-ink-faint text-[0.55rem]">
-                  Reprendre la partie
+                  Resume the game
                 </p>
                 <h2
-                  id="tournoi-actif"
+                  id="active-tournament"
                   className="font-display text-ink mt-1 text-lg font-semibold"
                 >
                   {activeTournament.name}
                 </h2>
                 <p className="text-ink-soft mt-0.5 text-sm">
-                  {activeTournament.playedCount} / {activeTournament.targetGames} parties
+                  {activeTournament.playedCount} / {activeTournament.targetGames} matches
                   {activeTournament.leaderNames.length > 0
-                    ? ` · en tête : ${activeTournament.leaderNames.join(", ")}`
+                    ? ` · leading: ${activeTournament.leaderNames.join(", ")}`
                     : ""}
                 </p>
               </div>
@@ -151,7 +150,7 @@ export default async function HomePage() {
               href={`/tournaments/${activeTournament.id}`}
               className="btn-brass shrink-0 gap-2"
             >
-              Continuer
+              Continue
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </PaperCard>
@@ -159,15 +158,15 @@ export default async function HomePage() {
       ) : null}
 
       {/* Modules */}
-      <section aria-labelledby="modules-titre" className="pb-20">
+      <section aria-labelledby="modules-title" className="pb-20">
         <div className="mb-8 flex items-end justify-between gap-6">
           <div>
-            <p className="label-mono text-brass-light/70">Trois gestes</p>
+            <p className="label-mono text-brass-light/70">Three steps</p>
             <h2
-              id="modules-titre"
+              id="modules-title"
               className="font-display text-paper mt-2 text-2xl font-semibold sm:text-3xl"
             >
-              Tout votre carnet, sans effort
+              Your whole notebook, effortlessly
             </h2>
           </div>
         </div>
@@ -203,23 +202,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Tendances */}
-      <section aria-labelledby="tendances-titre" className="pb-20">
+      {/* Trends */}
+      <section aria-labelledby="trends-title" className="pb-20">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label-mono text-brass-light/70">Tendances</p>
+            <p className="label-mono text-brass-light/70">Trends</p>
             <h2
-              id="tendances-titre"
+              id="trends-title"
               className="font-display text-paper mt-2 text-2xl font-semibold sm:text-3xl"
             >
-              Les jeux qui font la table
+              Games making the table
             </h2>
           </div>
           <Link
             href={authenticated ? "/collection" : "/login"}
             className="label-mono text-brass-light/80 hover:text-brass-light inline-flex items-center gap-2 transition-colors"
           >
-            Ma collection
+            My collection
             <ArrowRight className="size-3" aria-hidden="true" />
           </Link>
         </div>
@@ -229,15 +228,15 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-display text-ink flex items-center gap-2 text-lg font-semibold">
                 <TrendingUp className="text-brass-dark size-4" aria-hidden="true" />
-                Dans l&apos;app
+                In the app
               </h3>
               <span className="label-mono text-ink-faint text-[0.6rem]">
-                30 derniers jours
+                Last 30 days
               </span>
             </div>
             <p className="text-ink-soft mt-3 text-sm leading-relaxed">
-              Le classement anonyme des jeux les plus joués et les plus collectionnés par
-              la communauté MeepleTable.
+              The anonymous ranking of the most played and most collected games across the
+              MeepleTable community.
             </p>
 
             {appTrends.length > 0 ? (
@@ -268,7 +267,7 @@ export default async function HomePage() {
                         {trend.name}
                       </p>
                       <p className="label-mono text-ink-faint mt-0.5 text-[0.5rem]">
-                        {trend.matchesCount} match{trend.matchesCount > 1 ? "s" : ""} ·{" "}
+                        {trend.matchesCount} match{trend.matchesCount > 1 ? "es" : ""} ·{" "}
                         {trend.collectorsCount} collection
                         {trend.collectorsCount > 1 ? "s" : ""}
                       </p>
@@ -284,8 +283,8 @@ export default async function HomePage() {
               </ol>
             ) : (
               <p className="border-ink/15 text-ink-faint mt-5 flex-1 rounded-sm border border-dashed px-4 py-8 text-center text-sm">
-                Pas encore assez de parties pour un classement. Ajoutez des jeux et lancez
-                un tournoi : les tendances se rempliront d&apos;elles-mêmes.
+                Not enough matches for a ranking yet. Add games and start a tournament:
+                trends will fill up on their own.
               </p>
             )}
           </PaperCard>
@@ -294,14 +293,15 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-display text-ink flex items-center gap-2 text-lg font-semibold">
                 <Trophy className="text-brass-dark size-4" aria-hidden="true" />
-                Le radar BoardGameGeek
+                The BoardGameGeek radar
               </h3>
               <span className="label-mono text-ink-faint text-[0.6rem]">
-                Mis à jour toutes les heures
+                Updated hourly
               </span>
             </div>
             <p className="text-ink-soft mt-3 flex-1 text-sm leading-relaxed">
-              Les jeux du moment selon BoardGameGeek, prêts à rejoindre votre collection.
+              The games of the moment according to BoardGameGeek, ready to join your
+              collection.
             </p>
 
             {bggHot.status === "ok" && bggHot.items.length > 0 ? (
@@ -332,7 +332,7 @@ export default async function HomePage() {
                         {item.name}
                       </p>
                       <p className="label-mono text-ink-faint mt-0.5 text-[0.5rem]">
-                        {item.year ?? "Année inconnue"}
+                        {item.year ?? "Unknown year"}
                       </p>
                     </div>
                     <AddToCollectionButton
@@ -347,10 +347,10 @@ export default async function HomePage() {
             ) : (
               <p className="border-ink/15 text-ink-faint mt-5 rounded-sm border border-dashed px-4 py-8 text-center text-sm">
                 {bggHot.status === "not_configured"
-                  ? "Le radar s'activera dès que le token BoardGameGeek sera validé. En attendant, ajoutez vos jeux à la main."
+                  ? "The radar will light up as soon as the BoardGameGeek token is approved. In the meantime, add your games by hand."
                   : bggHot.status === "error"
                     ? bggHot.message
-                    : "Aucun jeu tendance pour le moment."}
+                    : "No trending games right now."}
               </p>
             )}
 

@@ -1,12 +1,12 @@
 /**
- * Filtrage des jeux — source unique de vérité.
+ * Game filtering — single source of truth.
  *
- * Le même prédicat sert à la grille de collection, au sélecteur de jeu d'un
- * match et au tirage au sort. C'est volontaire : auparavant le filtre de durée
- * était réimplémenté à trois endroits, et le tirage au sort pouvait proposer un
- * jeu que la grille venait d'exclure.
+ * The same predicate drives the collection grid, the game picker for a match,
+ * and the random draw. This is intentional: the duration filter used to be
+ * reimplemented in three places, and the random draw could offer a game the
+ * grid had just excluded.
  *
- * Critères combinés (ET) : chaque fourchette active doit être satisfaite.
+ * Criteria are combined (AND): every active range must pass.
  */
 
 export type FilterKey = "weight" | "minAge" | "playingTime";
@@ -14,22 +14,21 @@ export type FilterKey = "weight" | "minAge" | "playingTime";
 export type Range = { min: number; max: number };
 
 export type GameFilters = {
-  /** Complexité BoardGameGeek, de 1 à 5. */
+  /** BoardGameGeek complexity, from 1 to 5. */
   weight?: Range;
-  /** Âge minimum recommandé. */
+  /** Recommended minimum age. */
   minAge?: Range;
-  /** Durée de partie en minutes. */
+  /** Playing time in minutes. */
   playingTime?: Range;
   /**
-   * Comportement face aux jeux dont BoardGameGeek ne fournit pas la donnée
-   * filtrée (fiche non notée, ajout manuel). `true` par défaut : on préfère
-   * montrer un jeu sans métadonnée plutôt que de le faire disparaître
-   * silencieusement.
+   * Behaviour for games whose filtered value BoardGameGeek does not provide
+   * (unrated sheet, manual entry). `true` by default: we prefer showing a game
+   * without metadata rather than silently making it disappear.
    */
   includeMissingMetadata: boolean;
 };
 
-/** Bornes des curseurs, et valeurs par défaut d'une fourchette inactive. */
+/** Slider bounds, and default values for an inactive range. */
 export const FILTER_BOUNDS: Record<FilterKey, Range> = {
   weight: { min: 1, max: 5 },
   minAge: { min: 4, max: 18 },
@@ -37,12 +36,12 @@ export const FILTER_BOUNDS: Record<FilterKey, Range> = {
 };
 
 export const FILTER_LABELS: Record<FilterKey, string> = {
-  weight: "Complexité",
-  minAge: "Âge minimum",
-  playingTime: "Durée",
+  weight: "Complexity",
+  minAge: "Minimum age",
+  playingTime: "Playing time",
 };
 
-/** Ce qu'il faut connaître d'un jeu pour le filtrer. */
+/** What we need to know about a game to filter it. */
 export type FilterableGame = {
   weight: number | null;
   minAge: number | null;
@@ -66,7 +65,7 @@ function withinRange(value: number | null, range: Range | undefined, filters: Ga
   return value >= range.min && value <= range.max;
 }
 
-/** Un jeu satisfait-il tous les critères actifs ? */
+/** Does a game satisfy every active criterion? */
 export function matchesFilters(game: FilterableGame, filters: GameFilters): boolean {
   return (
     withinRange(game.weight, filters.weight, filters) &&
@@ -76,16 +75,16 @@ export function matchesFilters(game: FilterableGame, filters: GameFilters): bool
 }
 
 /**
- * Un jeu peut-il sortir d'un tirage au sort ?
+ * Can a game be picked by a random draw?
  *
- * Une extension ne se joue pas seule : elle n'est jamais tirée, quels que
- * soient les filtres actifs.
+ * An expansion cannot be played on its own: it is never drawn, whatever
+ * filters are active.
  */
 export function isDrawable(game: FilterableGame): boolean {
   return !game.isExpansion;
 }
 
-/** Filtre une liste pour le tirage au sort : critères actifs + jouabilité. */
+/** Filters a list for the random draw: active criteria + playability. */
 export function drawablePool<T extends FilterableGame>(
   games: readonly T[],
   filters: GameFilters,
@@ -94,7 +93,7 @@ export function drawablePool<T extends FilterableGame>(
 }
 
 // ------------------------------------------------------------------
-// Sérialisation dans l'URL (la grille reste un Server Component)
+// URL serialisation (the grid stays a Server Component)
 // ------------------------------------------------------------------
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -120,8 +119,8 @@ export function parseFilters(params: RawParams): GameFilters {
     weight: parseRange(params.weight, "weight"),
     minAge: parseRange(params.age, "minAge"),
     playingTime: parseRange(params.time, "playingTime"),
-    // `sansdonnees=0` masque explicitement les jeux sans métadonnée BGG.
-    includeMissingMetadata: params.sansdonnees !== "0",
+    // `includeMissing=0` explicitly hides games without BGG metadata.
+    includeMissingMetadata: params.includeMissing !== "0",
   };
 }
 
@@ -132,6 +131,6 @@ export function serializeFilters(filters: GameFilters): URLSearchParams {
   if (filters.playingTime) {
     params.set("time", `${filters.playingTime.min}-${filters.playingTime.max}`);
   }
-  if (!filters.includeMissingMetadata) params.set("sansdonnees", "0");
+  if (!filters.includeMissingMetadata) params.set("includeMissing", "0");
   return params;
 }

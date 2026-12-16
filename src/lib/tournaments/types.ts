@@ -46,11 +46,11 @@ export type MatchOption = {
   kind: "boolean" | "choice";
   choices: string[];
   /**
-   * `option` : réglage saisi par l'utilisateur sur la fiche du jeu.
-   * `expansion` : extension possédée, proposée automatiquement.
+   * `option`: setting entered by the user on the game sheet.
+   * `expansion`: owned expansion, offered automatically.
    *
-   * Les extensions sont proposées mais jamais pré-sélectionnées ni tirées au
-   * sort : on joue par défaut sans elles.
+   * Expansions are offered but never pre-selected or drawn at random: by
+   * default we play without them.
    */
   source: MatchOptionSource;
 };
@@ -60,7 +60,7 @@ export type CollectionGameForMatch = {
   name: string;
   imageUrl: string | null;
   bggId: number | null;
-  // Métadonnées de filtrage : voir src/lib/collection/filters.ts.
+  // Filtering metadata: see src/lib/collection/filters.ts.
   weight: number | null;
   minAge: number | null;
   playingTime: number | null;

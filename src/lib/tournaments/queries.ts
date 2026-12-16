@@ -135,7 +135,7 @@ export async function getTournament(id: string): Promise<TournamentDetail | null
     .maybeSingle();
 
   if (error) {
-    console.error("[MeepleTable] getTournament :", error.message);
+    console.error("[MeepleTable] getTournament:", error.message);
     return null;
   }
 
@@ -153,7 +153,7 @@ export async function listTournaments(): Promise<TournamentOverview[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("[MeepleTable] listTournaments :", error.message);
+    console.error("[MeepleTable] listTournaments:", error.message);
     return [];
   }
 
@@ -185,20 +185,20 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("[MeepleTable] listCollectionGamesForMatch :", error.message);
+    console.error("[MeepleTable] listCollectionGamesForMatch:", error.message);
     return [];
   }
 
   const rows = (data ?? []) as unknown as CollectionRow[];
 
-  // Les extensions possédées ne sont pas des jeux jouables en soi : elles sont
-  // retirées de la liste et réinjectées comme options du jeu de base.
+  // Owned expansions are not standalone playable games: they are removed from
+  // the list and reinjected as options on their base game.
   const baseRows = rows.filter((row) => row.games?.type !== "expansion");
   const ownedExpansions = rows.filter(
     (row) => row.games?.type === "expansion" && row.bgg_id !== null,
   );
 
-  // bgg_id du jeu de base → extensions possédées qui s'y rattachent.
+  // base game bgg_id → owned expansions linked to it.
   const expansionsByBase = await groupOwnedExpansionsByBase(ownedExpansions);
 
   return baseRows.map((row) => {
@@ -222,7 +222,7 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
 
     return {
       id: row.id,
-      name: row.custom_name ?? row.games?.name ?? "Jeu sans nom",
+      name: row.custom_name ?? row.games?.name ?? "Unnamed game",
       imageUrl: row.games?.image_url ?? row.games?.thumbnail_url ?? null,
       bggId: row.bgg_id,
       weight:
@@ -231,8 +231,8 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
           : Number(row.games.weight),
       minAge: row.games?.min_age ?? null,
       playingTime: row.games?.playing_time ?? null,
-      // Les extensions sont déjà exclues de `baseRows` ; le drapeau reste
-      // exposé pour que `isDrawable` soit vrai par construction.
+      // Expansions are already excluded from `baseRows`; the flag stays
+      // exposed so `isDrawable` is true by construction.
       isExpansion: false,
       options: [...userOptions, ...expansionOptions],
     };
@@ -240,11 +240,11 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
 }
 
 /**
- * Regroupe les extensions possédées par identifiant de jeu de base.
+ * Groups owned expansions by base game id.
  *
- * Ne consulte que les extensions déjà présentes dans la collection de
- * l'utilisateur courant : aucune extension d'un autre utilisateur ne peut
- * remonter ici, et aucune extension non possédée n'est proposée.
+ * Only reads expansions already present in the current user's collection:
+ * no other user's expansion can surface here, and no unowned expansion is
+ * offered.
  */
 async function groupOwnedExpansionsByBase(
   ownedExpansions: CollectionRow[],
@@ -265,7 +265,7 @@ async function groupOwnedExpansionsByBase(
     .in("expansion_bgg_id", expansionIds);
 
   if (error) {
-    console.error("[MeepleTable] groupOwnedExpansionsByBase :", error.message);
+    console.error("[MeepleTable] groupOwnedExpansionsByBase:", error.message);
     return grouped;
   }
 
@@ -274,7 +274,7 @@ async function groupOwnedExpansionsByBase(
     if (row.bgg_id !== null) {
       nameByExpansionId.set(
         row.bgg_id,
-        row.custom_name ?? row.games?.name ?? "Extension",
+        row.custom_name ?? row.games?.name ?? "Expansion",
       );
     }
   }
@@ -289,7 +289,7 @@ async function groupOwnedExpansionsByBase(
   }
 
   for (const [, names] of grouped) {
-    names.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+    names.sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
   }
 
   return grouped;

@@ -33,7 +33,7 @@ export function Brand({
         "group focus-visible:outline-brass-light inline-flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4",
         className,
       )}
-      aria-label="MeepleTable — accueil"
+      aria-label="MeepleTable — home"
     >
       <span className="border-brass/60 bg-brass/10 text-brass-light group-hover:bg-brass/20 relative grid size-10 place-items-center rounded-full border transition-colors">
         <MeepleMark className="size-6" />
@@ -44,7 +44,7 @@ export function Brand({
         </span>
         {showTagline ? (
           <span className="label-mono text-brass-light/75 mt-1.5 text-[0.55rem]">
-            Carnet de parties
+            Game night log
           </span>
         ) : null}
       </span>

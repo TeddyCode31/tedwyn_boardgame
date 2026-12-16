@@ -15,7 +15,7 @@ const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .email("Cette adresse e-mail n'est pas valide.");
+  .email("This email address is not valid.");
 
 function safeNextPath(value: string | undefined | null): string {
   if (!value) return "/";
@@ -24,17 +24,16 @@ function safeNextPath(value: string | undefined | null): string {
 }
 
 /**
- * Origine utilisée pour construire l'URL de retour d'authentification.
+ * Origin used to build the authentication callback URL.
  *
- * Cette origine doit figurer dans Supabase → Authentication → URL Configuration
- * → Redirect URLs, sinon Supabase ignore `redirectTo` et renvoie l'utilisateur
- * vers le Site URL par défaut, sans code d'échange : la connexion échoue
- * silencieusement.
+ * This origin must be listed in Supabase → Authentication → URL Configuration
+ * → Redirect URLs, otherwise Supabase ignores `redirectTo` and sends the user
+ * to the default Site URL without an exchange code: sign-in fails silently.
  *
- * En production on privilégie donc `NEXT_PUBLIC_SITE_URL`, une origine stable et
- * déclarable une fois pour toutes. Se fier à l'en-tête `x-forwarded-host` donnait
- * une origine différente à chaque déploiement de preview Vercel, qui ne peut par
- * construction jamais être dans la liste blanche.
+ * In production we therefore prefer `NEXT_PUBLIC_SITE_URL`, a stable origin
+ * that can be declared once and for all. Relying on the `x-forwarded-host`
+ * header produced a different origin for every Vercel preview deployment,
+ * which by construction can never be on the allow-list.
  */
 async function getOrigin(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -53,7 +52,7 @@ async function getOrigin(): Promise<string> {
 }
 
 /**
- * Envoie un lien de connexion magique par e-mail.
+ * Sends a magic sign-in link by email.
  */
 export async function requestMagicLink(
   email: string,
@@ -64,7 +63,7 @@ export async function requestMagicLink(
   if (!parsed.success) {
     return {
       status: "error",
-      message: parsed.error.issues[0]?.message ?? "Adresse e-mail invalide.",
+      message: parsed.error.issues[0]?.message ?? "Invalid email address.",
     };
   }
 
@@ -74,7 +73,7 @@ export async function requestMagicLink(
     return {
       status: "error",
       message:
-        "La connexion n'est pas encore configurée : renseignez les variables Supabase dans .env.local.",
+        "Sign-in is not configured yet: set the Supabase environment variables in .env.local.",
     };
   }
 
@@ -90,35 +89,35 @@ export async function requestMagicLink(
   });
 
   if (error) {
-    console.error("[MeepleTable] signInWithOtp :", error.message);
+    console.error("[MeepleTable] signInWithOtp:", error.message);
 
     if (error.status === 429) {
       return {
         status: "error",
-        message: "Trop de demandes en peu de temps. Réessayez dans quelques minutes.",
+        message: "Too many requests in a short time. Try again in a few minutes.",
       };
     }
 
     return {
       status: "error",
-      message: "Impossible d'envoyer le lien de connexion. Réessayez dans un instant.",
+      message: "Could not send the sign-in link. Try again in a moment.",
     };
   }
 
   return {
     status: "sent",
-    message: `Un lien de connexion vient d'être envoyé à ${parsed.data}. Pensez à vérifier les indésirables.`,
+    message: `A sign-in link has just been sent to ${parsed.data}. Remember to check your spam folder.`,
   };
 }
 
 /**
- * Connexion via Google OAuth (si le fournisseur est activé dans Supabase).
+ * Sign in with Google OAuth (when the provider is enabled in Supabase).
  */
 export async function signInWithGoogle(next?: string) {
   const supabase = await createClient();
 
   if (!supabase) {
-    redirect("/login?erreur=configuration");
+    redirect("/login?error=configuration");
   }
 
   const origin = await getOrigin();
@@ -130,32 +129,31 @@ export async function signInWithGoogle(next?: string) {
   });
 
   if (error || !data.url) {
-    // Le détail est remonté jusqu'à l'écran de connexion : sans lui, un
-    // fournisseur Google désactivé et une URL de retour non autorisée
-    // produisent exactement le même message générique, et le diagnostic est
-    // impossible sans accès aux logs du serveur.
+    // The detail is passed back to the login screen: without it, a disabled
+    // Google provider and an unauthorised redirect URL produce exactly the
+    // same generic message, and diagnosis is impossible without server logs.
     console.error(
-      "[MeepleTable] signInWithOAuth :",
+      "[MeepleTable] signInWithOAuth:",
       error?.message,
       "| redirectTo =",
       redirectTo,
     );
 
-    const detail = error?.message ?? "aucune URL d'autorisation renvoyée";
-    redirect(`/login?erreur=google&detail=${encodeURIComponent(detail.slice(0, 200))}`);
+    const detail = error?.message ?? "no authorisation URL returned";
+    redirect(`/login?error=google&detail=${encodeURIComponent(detail.slice(0, 200))}`);
   }
 
   redirect(data.url);
 }
 
-/** Variante « formulaire » de la connexion Google. */
+/** Form variant of Google sign-in. */
 export async function signInWithGoogleAction(formData: FormData) {
   const next = formData.get("next");
   await signInWithGoogle(typeof next === "string" ? next : undefined);
 }
 
 /**
- * Déconnexion.
+ * Sign out.
  */
 export async function signOut() {
   const supabase = await createClient();

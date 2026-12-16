@@ -57,12 +57,12 @@ export function BggSearch() {
             setState({
               status: "not_configured",
               message:
-                payload.error ?? "La recherche BoardGameGeek n'est pas encore activée.",
+                payload.error ?? "BoardGameGeek search is not available yet.",
             });
           } else {
             setState({
               status: "error",
-              message: payload.error ?? "La recherche a échoué. Réessayez.",
+              message: payload.error ?? "Search failed. Please try again.",
             });
           }
           return;
@@ -73,7 +73,7 @@ export function BggSearch() {
         if (controller.signal.aborted) return;
         setState({
           status: "error",
-          message: "Impossible de contacter BoardGameGeek. Vérifiez votre connexion.",
+          message: "Could not reach BoardGameGeek. Check your connection.",
         });
       }
     }, 450);
@@ -90,7 +90,7 @@ export function BggSearch() {
     setAddingId(null);
 
     if (result.ok) {
-      toast.success("Jeu ajouté à votre collection.");
+      toast.success("Game added to your collection.");
       router.refresh();
     } else {
       toast.error(result.error);
@@ -112,8 +112,8 @@ export function BggSearch() {
               setQuery(next);
               if (next.trim().length < 2) setState(IDLE_STATE);
             }}
-            placeholder="Chercher un jeu sur BoardGameGeek…"
-            aria-label="Rechercher un jeu BoardGameGeek"
+            placeholder="Search for a game on BoardGameGeek…"
+            aria-label="Search BoardGameGeek for a game"
             className="bg-paper h-12 pl-10 text-base"
             autoComplete="off"
           />
@@ -146,7 +146,7 @@ export function BggSearch() {
             <ManualGameDialog
               trigger={
                 <Button type="button" variant="outline" size="sm">
-                  Ajouter un jeu à la main
+                  Add a game by hand
                 </Button>
               }
             />
@@ -177,7 +177,7 @@ export function BggSearch() {
                     {result.name}
                   </p>
                   <p className="label-mono text-ink-faint mt-1 text-[0.6rem]">
-                    {result.year ?? "Année inconnue"}
+                    {result.year ?? "Unknown year"}
                   </p>
                 </div>
                 <Button
@@ -193,21 +193,21 @@ export function BggSearch() {
                   ) : (
                     <Plus className="size-3.5" aria-hidden="true" />
                   )}
-                  Ajouter
+                  Add
                 </Button>
               </li>
             ))}
           </ul>
         ) : (
           <p className="border-paper-border text-paper/60 rounded-sm border border-dashed px-4 py-6 text-center text-sm">
-            Aucun jeu trouvé pour « {query.trim()} ». Essayez un autre titre.
+            No game found for “{query.trim()}”. Try another title.
           </p>
         )
       ) : null}
 
       {state.status === "idle" && query.trim().length === 0 ? (
         <p className="text-paper/50 text-xs leading-relaxed">
-          Tapez au moins deux lettres. Les fiches sont mises en cache pour 30 jours.
+          Type at least two letters. Sheets are cached for 30 days.
         </p>
       ) : null}
     </div>

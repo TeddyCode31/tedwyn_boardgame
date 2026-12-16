@@ -1,21 +1,21 @@
 -- ==================================================================
--- MeepleTable — données de départ (facultatif)
+-- MeepleTable — starter data (optional)
 -- ==================================================================
--- Ce seed ajoute la collection de la v1 (saisie à la main, sans BGG)
--- et ses réglages connus au PREMIER utilisateur créé dans auth.users.
+-- Adds the v1 collection (entered by hand, without BGG) and its known
+-- settings to the FIRST user created in auth.users.
 --
--- Utilisation :
---   - Supabase CLI : `supabase db reset` (rejoue migrations + seed)
---   - ou collez ce fichier dans le SQL Editor APRÈS avoir créé votre compte.
+-- Usage:
+--   - Supabase CLI: `supabase db reset` (replays migrations + seed)
+--   - or paste this file into the SQL Editor AFTER creating your account.
 --
--- Sans utilisateur, le script ne fait rien et affiche un avis.
+-- Without a user, the script does nothing and prints a notice.
 
 do $$
 declare
   v_user uuid;
   v_item uuid;
 
-  -- (nom, durée, image facultative)
+  -- (name, legacy duration tag)
   v_games constant text[][] := array[
     ['Everdell', 'big'],
     ['Inis', 'big'],
@@ -38,7 +38,7 @@ begin
   limit 1;
 
   if v_user is null then
-    raise notice 'Aucun utilisateur : créez un compte puis relancez le seed.';
+    raise notice 'No user found: create an account, then run the seed again.';
     return;
   end if;
 
@@ -59,22 +59,22 @@ begin
 
     -- Everdell
     if v_name = 'Everdell' then
-      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Extension principale') then
+      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Main expansion') then
         insert into public.game_options (collection_item_id, label, kind, choices, position)
         values
-          (v_item, 'Extension principale', 'choice', array['Jeu de base', 'Spirecrest', 'Pearlbrook'], 0),
+          (v_item, 'Main expansion', 'choice', array['Base game', 'Spirecrest', 'Pearlbrook'], 0),
           (v_item, 'Bellfaire', 'boolean', null, 1),
-          (v_item, 'Cartes légendaires', 'boolean', null, 2),
-          (v_item, 'Pouvoir héroïque', 'boolean', null, 3),
-          (v_item, 'Cartes carnaval', 'boolean', null, 4);
+          (v_item, 'Legendary cards', 'boolean', null, 2),
+          (v_item, 'Heroic power', 'boolean', null, 3),
+          (v_item, 'Carnival cards', 'boolean', null, 4);
       end if;
     end if;
 
     -- Harmonies
     if v_name = 'Harmonies' then
-      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Plateau') then
+      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Board') then
         insert into public.game_options (collection_item_id, label, kind, choices, position)
-        values (v_item, 'Plateau', 'choice', array['Eau', 'Terre'], 0);
+        values (v_item, 'Board', 'choice', array['Water', 'Land'], 0);
       end if;
     end if;
 
@@ -90,23 +90,23 @@ begin
 
     -- Duel pour Cardia
     if v_name = 'Duel pour Cardia' then
-      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Paquet') then
+      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Deck') then
         insert into public.game_options (collection_item_id, label, kind, choices, position)
         values
-          (v_item, 'Paquet', 'choice', array['1', '2'], 0),
-          (v_item, 'Protection de la nature', 'boolean', null, 1);
+          (v_item, 'Deck', 'choice', array['1', '2'], 0),
+          (v_item, 'Nature protection', 'boolean', null, 1);
       end if;
     end if;
 
     -- Lueur
     if v_name = 'Lueur' then
-      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Plateau') then
+      if not exists (select 1 from public.game_options where collection_item_id = v_item and label = 'Board') then
         insert into public.game_options (collection_item_id, label, kind, choices, position)
-        values (v_item, 'Plateau', 'choice', array['Terre', 'Mer'], 0);
+        values (v_item, 'Board', 'choice', array['Land', 'Sea'], 0);
       end if;
     end if;
   end loop;
 
-  raise notice 'Collection de démonstration ajoutée pour l''utilisateur %.', v_user;
+  raise notice 'Starter collection added for user %.', v_user;
 end;
 $$;

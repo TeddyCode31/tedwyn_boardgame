@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Parcours tournoi", () => {
-  test("créer un tournoi, lancer un match et noter le vainqueur", async ({ page }) => {
+test.describe("Tournament journey", () => {
+  test("create a tournament, start a match and record the winner", async ({ page }) => {
     const tournamentName = `Test e2e ${Date.now()}`;
 
     await page.goto("/tournaments/new");
 
-    await page.getByLabel("Nom du tournoi").fill(tournamentName);
-    await page.getByLabel("Nom du joueur 2").fill("Emmalyn");
+    await page.getByLabel("Tournament name").fill(tournamentName);
+    await page.getByLabel("Player 2 name").fill("Emmalyn");
 
-    await page.getByRole("button", { name: "Lancer le tournoi" }).click();
+    await page.getByRole("button", { name: "Start the tournament" }).click();
 
     await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/, {
       timeout: 30_000,
@@ -18,26 +18,26 @@ test.describe("Parcours tournoi", () => {
       page.getByRole("heading", { level: 1, name: tournamentName }),
     ).toBeVisible();
 
-    // Le jeu de test (Harmonies) est présent dans la collection via le seed e2e.
-    await page.getByLabel("Jeu du match").click();
+    // The test game (Harmonies) is in the collection through the e2e seed.
+    await page.getByLabel("Match game").click();
     await page.getByRole("option", { name: /Harmonies/ }).click();
 
-    await expect(page.getByText("Réglages du match")).toBeVisible();
-    await page.getByRole("button", { name: "Lancer le match" }).click();
+    await expect(page.getByText("Match settings")).toBeVisible();
+    await page.getByRole("button", { name: "Start the match" }).click();
 
-    await expect(page.getByText("Qui a gagné ?")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Who won?")).toBeVisible({ timeout: 15_000 });
 
     await page
       .getByRole("button", { name: /Tedwyn/ })
       .last()
       .click();
 
-    await expect(page.getByText("Victoire enregistrée.")).toBeVisible({
+    await expect(page.getByText("Win recorded.")).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText("Qui a gagné ?")).toHaveCount(0);
+    await expect(page.getByText("Who won?")).toHaveCount(0);
 
-    // Le classement doit compter une victoire pour Tedwyn.
+    // The standings must count one win for Tedwyn.
     const standings = page.locator("table").first();
     const row = standings.getByRole("row", { name: /Tedwyn/ });
     await expect(row.getByRole("cell").nth(2)).toHaveText("1");

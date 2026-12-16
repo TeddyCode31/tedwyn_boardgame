@@ -13,14 +13,14 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[MeepleTable] Erreur d'affichage :", error);
+    console.error("[MeepleTable] Render error:", error);
   }, [error]);
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 pt-20 pb-24 sm:px-6">
-      <p className="label-mono text-brass-light/80">Accroc sur la nappe</p>
+      <p className="label-mono text-brass-light/80">A snag on the tablecloth</p>
       <h1 className="font-display text-paper mt-3 text-4xl font-semibold">
-        Une fiche est tombée du carnet
+        A card slipped out of the notebook
       </h1>
       <PaperCard tilt="left" paperclip className="mt-8 px-6 py-8">
         <p className="text-ink-soft flex items-start gap-3 text-sm leading-relaxed">
@@ -28,16 +28,16 @@ export default function ErrorPage({
             className="text-destructive mt-0.5 size-4 shrink-0"
             aria-hidden="true"
           />
-          Une erreur inattendue empêche l&apos;affichage de cette page. Vos données
-          n&apos;ont pas été modifiées.
+          An unexpected error prevents this page from loading. Your data has not been
+          changed.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={reset} className="btn-brass-solid gap-2">
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            Réessayer
+            Try again
           </button>
           <Link href="/" className="btn-brass">
-            Retour à l&apos;accueil
+            Back to home
           </Link>
         </div>
       </PaperCard>

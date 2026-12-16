@@ -3,27 +3,27 @@ import { BggError, BggNotConfiguredError } from "@/lib/bgg/client";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 /**
- * Garde d'authentification des proxys BoardGameGeek.
+ * Authentication guard for the BoardGameGeek proxies.
  *
- * Le token BGG est une ressource partagée et limitée en débit (usage non
- * commercial). Ces routes ne doivent donc jamais servir d'API publique : sans
- * cette vérification, n'importe qui pouvait consommer le quota du token.
+ * The BGG token is a shared, rate-limited resource (non-commercial use). These
+ * routes must therefore never act as a public API: without this check, anyone
+ * could consume the token quota.
  *
- * Renvoie une réponse 401 à retourner telle quelle, ou `null` si l'utilisateur
- * est bien connecté.
+ * Returns a 401 response to pass through as-is, or `null` when the user is
+ * properly signed in.
  */
 export async function requireUser(): Promise<NextResponse | null> {
   const user = await getCurrentUser();
   if (user) return null;
 
   return NextResponse.json(
-    { error: "Vous devez être connecté.", code: "unauthorized" },
+    { error: "You must be signed in.", code: "unauthorized" },
     { status: 401 },
   );
 }
 
 const NOT_CONFIGURED_MESSAGE =
-  "La recherche BoardGameGeek n'est pas encore activée (token manquant). Vous pouvez ajouter le jeu à la main.";
+  "BoardGameGeek search is not available yet (missing token). You can add the game manually.";
 
 export function bggNotConfiguredResponse() {
   return NextResponse.json(
@@ -44,10 +44,10 @@ export function bggErrorResponse(error: unknown) {
     );
   }
 
-  console.error("[MeepleTable] Erreur BGG inattendue :", error);
+  console.error("[MeepleTable] Unexpected BGG error:", error);
   return NextResponse.json(
     {
-      error: "Une erreur inattendue est survenue. Réessayez dans un instant.",
+      error: "An unexpected error occurred. Try again in a moment.",
       code: "unknown",
     },
     { status: 500 },

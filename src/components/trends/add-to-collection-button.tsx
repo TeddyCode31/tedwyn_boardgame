@@ -34,7 +34,7 @@ export function AddToCollectionButton({
 
     if (result.ok) {
       setAdded(true);
-      toast.success(`« ${gameName} » ajouté à votre collection.`);
+      toast.success(`“${gameName}” added to your collection.`);
       router.refresh();
     } else {
       toast.error(result.error);
@@ -46,7 +46,7 @@ export function AddToCollectionButton({
       type="button"
       onClick={handleAdd}
       disabled={pending || added}
-      aria-label={`Ajouter ${gameName} à ma collection`}
+      aria-label={`Add ${gameName} to my collection`}
       className={cn(
         "focus-visible:outline-brass-dark inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-70",
         added
@@ -62,7 +62,7 @@ export function AddToCollectionButton({
       ) : (
         <Plus className="size-3" aria-hidden="true" />
       )}
-      {added ? "Ajouté" : compact ? "Ajouter" : "Ajouter à ma collection"}
+      {added ? "Added" : compact ? "Add" : "Add to my collection"}
     </button>
   );
 }

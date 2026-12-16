@@ -18,7 +18,7 @@ export function SiteNav({
 
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label="Main navigation"
       className={cn(
         orientation === "horizontal"
           ? "flex items-center gap-1"

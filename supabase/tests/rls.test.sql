@@ -1,9 +1,9 @@
 -- ==================================================================
--- Tests RLS MeepleTable (pgTAP)
--- Lancer avec : supabase test db
+-- MeepleTable RLS tests (pgTAP)
+-- Run with: supabase test db
 --
--- Vérifie qu'un utilisateur B ne voit ni ne modifie les données de A,
--- et que les agrégats anonymes restent accessibles.
+-- Checks that user B neither sees nor changes user A's data,
+-- and that anonymous aggregates remain accessible.
 -- ==================================================================
 
 begin;
@@ -13,7 +13,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(16);
 
 -- ------------------------------------------------------------------
--- Jeu de données : deux utilisateurs
+-- Fixture: two users
 -- ------------------------------------------------------------------
 insert into auth.users (id, instance_id, aud, role, email)
 values
@@ -33,10 +33,10 @@ values
   );
 
 insert into public.games (bgg_id, name)
-values (9001, 'Jeu de test');
+values (9001, 'Test game');
 
 -- ------------------------------------------------------------------
--- Alice crée sa collection, un tournoi et un match
+-- Alice creates her collection, a tournament and a match
 -- ------------------------------------------------------------------
 set local role authenticated;
 select set_config(
@@ -48,30 +48,29 @@ select set_config(
 select is(
   (select count(*) from public.profiles),
   1::bigint,
-  'Alice ne voit que son propre profil'
+  'Alice only sees her own profile'
 );
 
-insert into public.collection_items (id, user_id, bgg_id, duration)
+insert into public.collection_items (id, user_id, bgg_id)
 values (
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
   '11111111-1111-1111-1111-111111111111',
-  9001,
-  'mid'
+  9001
 );
 
 insert into public.game_options (collection_item_id, label, kind, choices)
 values (
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-  'Plateau',
+  'Board',
   'choice',
-  array['eau', 'terre']
+  array['Water', 'Land']
 );
 
 insert into public.tournaments (id, owner_id, name, target_games)
 values (
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   '11111111-1111-1111-1111-111111111111',
-  'Tournoi d''Alice',
+  'Alice''s tournament',
   10
 );
 
@@ -104,7 +103,7 @@ insert into public.matches (
 values (
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-  'Jeu de test',
+  'Test game',
   9001,
   'cccccccc-cccc-cccc-cccc-cccccccccccc'
 );
@@ -112,29 +111,29 @@ values (
 select is(
   (select count(*) from public.collection_items),
   1::bigint,
-  'Alice voit sa fiche de collection'
+  'Alice sees her collection item'
 );
 
 select is(
   (select count(*) from public.game_options),
   1::bigint,
-  'Alice voit les réglages de sa fiche'
+  'Alice sees the settings of her item'
 );
 
 select is(
   (select count(*) from public.tournaments),
   1::bigint,
-  'Alice voit son tournoi'
+  'Alice sees her tournament'
 );
 
 select is(
   (select count(*) from public.matches),
   1::bigint,
-  'Alice voit son match'
+  'Alice sees her match'
 );
 
 -- ------------------------------------------------------------------
--- Bob ne voit rien de tout cela
+-- Bob sees none of it
 -- ------------------------------------------------------------------
 reset role;
 set local role authenticated;
@@ -147,37 +146,37 @@ select set_config(
 select is(
   (select count(*) from public.profiles),
   1::bigint,
-  'Bob ne voit que son propre profil'
+  'Bob only sees his own profile'
 );
 
 select is(
   (select count(*) from public.collection_items),
   0::bigint,
-  'Bob ne voit pas la collection d''Alice'
+  'Bob cannot see Alice''s collection'
 );
 
 select is(
   (select count(*) from public.game_options),
   0::bigint,
-  'Bob ne voit pas les réglages d''Alice'
+  'Bob cannot see Alice''s settings'
 );
 
 select is(
   (select count(*) from public.tournaments),
   0::bigint,
-  'Bob ne voit pas le tournoi d''Alice'
+  'Bob cannot see Alice''s tournament'
 );
 
 select is(
   (select count(*) from public.tournament_players),
   0::bigint,
-  'Bob ne voit pas les joueurs du tournoi d''Alice'
+  'Bob cannot see the players in Alice''s tournament'
 );
 
 select is(
   (select count(*) from public.matches),
   0::bigint,
-  'Bob ne voit pas les matchs d''Alice'
+  'Bob cannot see Alice''s matches'
 );
 
 select throws_ok(
@@ -187,7 +186,7 @@ select throws_ok(
   $sql$,
   '42501',
   null,
-  'Bob ne peut pas écrire dans la collection d''Alice'
+  'Bob cannot write to Alice''s collection'
 );
 
 select throws_ok(
@@ -197,28 +196,28 @@ select throws_ok(
   $sql$,
   '42501',
   null,
-  'Bob ne peut pas créer un tournoi au nom d''Alice'
+  'Bob cannot create a tournament in Alice''s name'
 );
 
 -- ------------------------------------------------------------------
--- Données partagées et agrégats anonymes
+-- Shared data and anonymous aggregates
 -- ------------------------------------------------------------------
 select is(
   (select count(*) from public.games),
   1::bigint,
-  'Le cache des jeux est lisible par tout utilisateur connecté'
+  'The game cache is readable by any signed-in user'
 );
 
 select is(
   (select matches_count from public.trending_app_games(30, 10) where bgg_id = 9001),
   1::bigint,
-  'Les tendances comptent le match sans exposer de données personnelles'
+  'Trends count the match without exposing personal data'
 );
 
 select is(
   (select collectors_count from public.trending_app_games(30, 10) where bgg_id = 9001),
   1::bigint,
-  'Les tendances comptent les collectionneurs'
+  'Trends count collectors'
 );
 
 select * from finish();

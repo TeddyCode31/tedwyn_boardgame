@@ -23,10 +23,10 @@ import { playerColorVar } from "@/lib/tournaments/player-colors";
 import type { CollectionGameForMatch } from "@/lib/tournaments/types";
 import { cn } from "@/lib/utils";
 
-/** Mêmes tranches que la grille de collection. */
+/** Same ranges as the collection grid. */
 const STEPS: { key: FilterKey; label: string; min: number; max: number }[] = [
-  { key: "weight", label: "Léger", min: 1, max: 2 },
-  { key: "weight", label: "Exigeant", min: 3, max: 5 },
+  { key: "weight", label: "Light", min: 1, max: 2 },
+  { key: "weight", label: "Heavy", min: 3, max: 5 },
   { key: "playingTime", label: "< 30 min", min: 5, max: 30 },
   { key: "playingTime", label: "30–60 min", min: 31, max: 60 },
   { key: "playingTime", label: "> 60 min", min: 61, max: 240 },
@@ -54,8 +54,8 @@ export function MatchLauncher({
   const [pending, setPending] = useState(false);
   const router = useRouter();
 
-  // Même prédicat que la grille de collection : le tirage au sort ne peut pas
-  // proposer un jeu que les filtres viennent d'écarter.
+  // Same predicate as the collection grid: the random draw cannot offer a game
+  // the filters have just excluded.
   const filtered = useMemo(
     () => games.filter((game) => matchesFilters(game, filters)),
     [games, filters],
@@ -74,7 +74,7 @@ export function MatchLauncher({
   function handleDraw() {
     const game = drawGame(games, filters);
     if (!game) {
-      toast.error("Aucun jeu ne correspond à ces filtres.");
+      toast.error("No game matches these filters.");
       return;
     }
     applyGame(game);
@@ -86,7 +86,7 @@ export function MatchLauncher({
 
   async function handleStart() {
     if (!selected) {
-      toast.error("Choisissez d'abord un jeu.");
+      toast.error("Choose a game first.");
       return;
     }
 
@@ -100,7 +100,7 @@ export function MatchLauncher({
     setPending(false);
 
     if (result.ok) {
-      toast.success("Match lancé. Désignez le vainqueur en un clic.");
+      toast.success("Match started. Pick the winner in one click.");
       setSelectedId(null);
       setSettings({});
       router.refresh();
@@ -112,7 +112,7 @@ export function MatchLauncher({
   if (games.length === 0) {
     return (
       <p className="border-ink/20 text-ink-soft rounded-sm border border-dashed px-4 py-6 text-center text-sm">
-        Votre collection est vide. Ajoutez un jeu pour lancer un match.
+        Your collection is empty. Add a game to start a match.
       </p>
     );
   }
@@ -120,14 +120,14 @@ export function MatchLauncher({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="label-mono text-ink-faint mr-1 text-[0.6rem]">Filtres</span>
+        <span className="label-mono text-ink-faint mr-1 text-[0.6rem]">Filters</span>
         <button
           type="button"
           className={cn("pill", !activeCount && "pill-active")}
           onClick={() => setFilters({ includeMissingMetadata: true })}
           aria-pressed={!activeCount}
         >
-          Tous
+          All
         </button>
         {STEPS.map(({ key, label, min, max }) => {
           const current = filters[key];
@@ -157,7 +157,7 @@ export function MatchLauncher({
             htmlFor="match-game"
             className="label-mono text-ink-faint mb-1.5 block text-[0.6rem]"
           >
-            Jeu du match
+            Match game
           </label>
           <Select
             value={selectedId ?? undefined}
@@ -167,12 +167,12 @@ export function MatchLauncher({
             }}
           >
             <SelectTrigger id="match-game" className="bg-paper h-11 w-full">
-              <SelectValue placeholder="Choisir un jeu de la collection" />
+              <SelectValue placeholder="Choose a game from the collection" />
             </SelectTrigger>
             <SelectContent>
               {filtered.length === 0 ? (
                 <div className="text-ink-faint px-3 py-4 text-center text-sm">
-                  Aucun jeu pour cette durée.
+                  No game matches these filters.
                 </div>
               ) : (
                 filtered.map((game) => (
@@ -192,7 +192,7 @@ export function MatchLauncher({
           onClick={handleDraw}
         >
           <Dices className="size-4" aria-hidden="true" />
-          Tirer au sort
+          Pick at random
         </Button>
       </div>
 
@@ -203,7 +203,7 @@ export function MatchLauncher({
               {selected.name}
             </p>
             <span className="label-mono text-ink-faint text-[0.55rem]">
-              Réglages du match
+              Match settings
             </span>
           </div>
 
@@ -215,13 +215,13 @@ export function MatchLauncher({
                     {option.label}
                     {option.source === "expansion" ? (
                       <span className="label-mono border-brass-dark/40 text-brass-dark rounded-full border px-1.5 py-0.5 text-[0.5rem]">
-                        Extension
+                        Expansion
                       </span>
                     ) : null}
                   </span>
                   {option.kind === "boolean" ? (
                     <div className="flex gap-2">
-                      {["Oui", "Non"].map((value) => (
+                      {["Yes", "No"].map((value) => (
                         <button
                           key={value}
                           type="button"
@@ -258,7 +258,7 @@ export function MatchLauncher({
             </div>
           ) : (
             <p className="text-ink-faint mt-2 text-xs">
-              Ce jeu n&apos;a pas de réglage optionnel.
+              This game has no optional settings.
             </p>
           )}
 
@@ -268,7 +268,7 @@ export function MatchLauncher({
                 htmlFor="match-date"
                 className="label-mono text-ink-faint mb-1.5 block text-[0.6rem]"
               >
-                Date de la partie
+                Match date
               </label>
               <input
                 id="match-date"
@@ -290,7 +290,7 @@ export function MatchLauncher({
               ) : (
                 <Play className="size-4" aria-hidden="true" />
               )}
-              Lancer le match
+              Start the match
             </Button>
             <Button
               type="button"
@@ -302,7 +302,7 @@ export function MatchLauncher({
               }}
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
-              Retirer les réglages
+              Reset settings
             </Button>
           </div>
 
@@ -317,7 +317,7 @@ export function MatchLauncher({
                   style={{ backgroundColor: playerColorVar(index) }}
                   aria-hidden="true"
                 />
-                {label} : <strong className="text-ink font-semibold">{value}</strong>
+                {label}: <strong className="text-ink font-semibold">{value}</strong>
               </span>
             ))}
           </div>

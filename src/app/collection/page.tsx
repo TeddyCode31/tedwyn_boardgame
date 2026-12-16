@@ -18,32 +18,32 @@ import type { CollectionItemSummary } from "@/lib/collection/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Ma collection",
-  description: "Votre collection de jeux de société, enrichie par BoardGameGeek.",
+  title: "My collection",
+  description: "Your board game collection, enriched by BoardGameGeek.",
 };
 
 type SortKey = "recent" | "name" | "rating";
 
 const SORT_LABELS: Record<SortKey, string> = {
-  recent: "Ajouts récents",
-  name: "Nom (A→Z)",
-  rating: "Meilleure note",
+  recent: "Recently added",
+  name: "Name (A→Z)",
+  rating: "Highest rated",
 };
 
 /**
- * Tranches proposées pour chaque critère. Des fourchettes nommées plutôt que
- * des curseurs : on filtre à table, sur téléphone, d'une main.
+ * Ranges offered for each criterion. Named ranges rather than sliders: we
+ * filter at the table, on a phone, with one hand.
  */
 const FILTER_STEPS: Record<FilterKey, { label: string; min: number; max: number }[]> = {
   weight: [
-    { label: "Léger", min: 1, max: 2 },
-    { label: "Moyen", min: 2, max: 3 },
-    { label: "Exigeant", min: 3, max: 5 },
+    { label: "Light", min: 1, max: 2 },
+    { label: "Medium", min: 2, max: 3 },
+    { label: "Heavy", min: 3, max: 5 },
   ],
   minAge: [
-    { label: "8 et +", min: 4, max: 8 },
-    { label: "10 et +", min: 9, max: 12 },
-    { label: "13 et +", min: 13, max: 18 },
+    { label: "8+", min: 4, max: 8 },
+    { label: "10+", min: 9, max: 12 },
+    { label: "13+", min: 13, max: 18 },
   ],
   playingTime: [
     { label: "< 30 min", min: 5, max: 30 },
@@ -58,12 +58,12 @@ function parseSort(value: string | undefined): SortKey {
 
 function buildHref(filters: GameFilters, sort: SortKey): string {
   const params = serializeFilters(filters);
-  if (sort !== "recent") params.set("tri", sort);
+  if (sort !== "recent") params.set("sort", sort);
   const query = params.toString();
   return query ? `/collection?${query}` : "/collection";
 }
 
-/** Active ou désactive une tranche : recliquer sur la tranche active l'enlève. */
+/** Toggles a range: clicking the active range again clears it. */
 function toggleStep(
   filters: GameFilters,
   key: FilterKey,
@@ -81,11 +81,11 @@ function sortItems(
   const sorted = [...items];
 
   if (sort === "name") {
-    sorted.sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
+    sorted.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
   } else if (sort === "rating") {
     sorted.sort((a, b) => {
       if (a.rating === null && b.rating === null)
-        return a.name.localeCompare(b.name, "fr");
+        return a.name.localeCompare(b.name, "en");
       if (a.rating === null) return 1;
       if (b.rating === null) return -1;
       return b.rating - a.rating;
@@ -102,13 +102,13 @@ export default async function CollectionPage({
 }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const sort = parseSort(typeof params.tri === "string" ? params.tri : undefined);
+  const sort = parseSort(typeof params.sort === "string" ? params.sort : undefined);
 
   const items = await listCollectionItems();
 
-  // Les extensions restent dans la collection (on sait qu'on les possède) mais
-  // ne sont pas des jeux autonomes : elles sortent de la grille principale et
-  // sont regroupées à part, puis proposées en option lors d'un match.
+  // Expansions stay in the collection (we know we own them) but are not
+  // standalone games: they are left out of the main grid and grouped
+  // separately, then offered as options when launching a match.
   const baseGames = items.filter((item) => !item.isExpansion);
   const expansions = items.filter((item) => item.isExpansion);
 
@@ -133,14 +133,14 @@ export default async function CollectionPage({
     <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label-mono text-brass-light/80">Ma collection</p>
+          <p className="label-mono text-brass-light/80">My collection</p>
           <h1 className="font-display text-paper mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
-            La collection
+            The collection
           </h1>
           <p className="text-paper/65 mt-3 max-w-xl text-sm leading-relaxed">
             {items.length === 0
-              ? "Votre étagère est encore vide. Cherchez un jeu pour commencer."
-              : `${items.length} jeu${items.length > 1 ? "x" : ""} sur l'étagère — ${visible.length} affiché${visible.length > 1 ? "s" : ""}.`}
+              ? "Your shelf is still empty. Search for a game to get started."
+              : `${items.length} game${items.length > 1 ? "s" : ""} on the shelf — ${visible.length} shown.`}
           </p>
         </div>
         {refreshTargets.length > 0 ? (
@@ -148,11 +148,11 @@ export default async function CollectionPage({
         ) : null}
       </header>
 
-      <section id="ajouter" className="mt-8 scroll-mt-24">
+      <section id="add" className="mt-8 scroll-mt-24">
         <PaperCard tilt="left" paperclip className="px-5 py-6 sm:px-7 sm:py-7">
-          <h2 className="font-display text-ink text-xl font-semibold">Ajouter un jeu</h2>
+          <h2 className="font-display text-ink text-xl font-semibold">Add a game</h2>
           <p className="text-ink-soft mt-1.5 text-sm">
-            Cherchez une fiche BoardGameGeek, ou saisissez-la à la main.
+            Search a BoardGameGeek sheet, or enter one by hand.
           </p>
           <div className="mt-5">
             <BggSearch />
@@ -166,7 +166,7 @@ export default async function CollectionPage({
             <div className="flex flex-wrap items-center gap-2">
               <span className="label-mono text-paper/50 mr-1 inline-flex items-center gap-1.5 text-[0.6rem]">
                 <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-                Filtres
+                Filters
               </span>
               <a
                 href={buildHref(
@@ -176,7 +176,7 @@ export default async function CollectionPage({
                 className={cn("pill", !hasActiveFilters(filters) && "pill-active")}
                 aria-current={!hasActiveFilters(filters) ? "true" : undefined}
               >
-                Tous
+                All
               </a>
               {(Object.keys(FILTER_STEPS) as FilterKey[]).map((key) =>
                 FILTER_STEPS[key].map((step) => {
@@ -198,7 +198,7 @@ export default async function CollectionPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="label-mono text-paper/50 mr-1 text-[0.6rem]">Tri</span>
+              <span className="label-mono text-paper/50 mr-1 text-[0.6rem]">Sort</span>
               {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
                 <a
                   key={key}
@@ -221,13 +221,13 @@ export default async function CollectionPage({
           ) : (
             <div className="border-felt-line mt-8 rounded-sm border border-dashed px-6 py-12 text-center">
               <p className="font-display text-paper text-lg">
-                Aucun jeu ne correspond à ces filtres.
+                No game matches these filters.
               </p>
               <a
                 href={buildHref({ includeMissingMetadata: true }, sort)}
                 className="label-mono text-brass-light mt-3 inline-block underline-offset-4 hover:underline"
               >
-                Voir tous les jeux
+                View all games
               </a>
             </div>
           )}
@@ -235,11 +235,11 @@ export default async function CollectionPage({
           {visibleExpansions.length > 0 ? (
             <section className="mt-14">
               <h2 className="font-display text-paper text-xl font-semibold">
-                Extensions possédées
+                Owned expansions
               </h2>
               <p className="text-paper/60 mt-1.5 max-w-xl text-sm leading-relaxed">
-                Elles ne se jouent pas seules : au lancement d&apos;un match, chacune
-                est proposée en option sur son jeu de base, décochée par défaut.
+                They cannot be played on their own: when a match starts, each one is
+                offered as an option on its base game, unticked by default.
               </p>
               <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleExpansions.map((item) => (
@@ -252,13 +252,13 @@ export default async function CollectionPage({
       ) : (
         <div className="border-felt-line mt-10 rounded-sm border border-dashed px-6 py-14 text-center">
           <Library className="text-brass-light/60 mx-auto size-8" aria-hidden="true" />
-          <p className="font-display text-paper mt-4 text-xl">Votre étagère est vide</p>
+          <p className="font-display text-paper mt-4 text-xl">Your shelf is empty</p>
           <p className="text-paper/60 mx-auto mt-2 max-w-sm text-sm leading-relaxed">
-            Ajoutez un premier jeu avec la recherche ci-dessus : il sera ensuite
-            disponible pour vos tournois.
+            Add a first game with the search above: it will then be available for your
+            tournaments.
           </p>
-          <a href="#ajouter" className="btn-brass mt-6">
-            Chercher un jeu
+          <a href="#add" className="btn-brass mt-6">
+            Search for a game
           </a>
         </div>
       )}

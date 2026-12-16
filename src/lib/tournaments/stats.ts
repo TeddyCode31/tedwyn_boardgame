@@ -7,7 +7,7 @@ export type Standing = {
   wins: number;
   draws: number;
   played: number;
-  /** Pourcentage de victoires sur les parties terminées (0–100). */
+  /** Win percentage over finished matches (0–100). */
   winRate: number;
   currentStreak: number;
   bestStreak: number;
@@ -60,8 +60,8 @@ function roundRate(value: number): number {
 }
 
 /**
- * Classement : victoires, égalités, pourcentage et séries.
- * Seules les parties terminées comptent.
+ * Standings: wins, draws, percentage and streaks.
+ * Only finished matches count.
  */
 export function computeStandings(
   players: TournamentPlayer[],
@@ -107,7 +107,7 @@ export function gameKeyOf(match: TournamentMatch): string {
     : `name:${match.gameName.trim().toLowerCase()}`;
 }
 
-/** Victoires par jeu et par joueur (matrice jeu × joueur). */
+/** Wins per game and per player (game × player matrix). */
 export function computeGameBreakdown(
   players: TournamentPlayer[],
   matches: TournamentMatch[],
@@ -137,16 +137,16 @@ export function computeGameBreakdown(
   }
 
   return [...rows.values()].sort(
-    (a, b) => b.total - a.total || a.gameName.localeCompare(b.gameName, "fr"),
+    (a, b) => b.total - a.total || a.gameName.localeCompare(b.gameName, "en"),
   );
 }
 
-/** Jeu le plus joué du tournoi, ou null. */
+/** Most played game of the tournament, or null. */
 export function mostPlayedGame(rows: GameBreakdownRow[]): GameBreakdownRow | null {
   return rows.length > 0 ? rows[0] : null;
 }
 
-/** Jeu où chaque joueur a le plus de victoires. */
+/** Game where each player has the most wins. */
 export function favouriteGamesByPlayer(
   players: TournamentPlayer[],
   matches: TournamentMatch[],
@@ -170,7 +170,7 @@ export function favouriteGamesByPlayer(
   return result;
 }
 
-/** Vainqueur(s) du tournoi : meilleur nombre de victoires (> 0). */
+/** Tournament winner(s): highest number of wins (> 0). */
 export function tournamentWinners(standings: Standing[]): Standing[] {
   const best = standings[0]?.wins ?? 0;
   if (best <= 0) return [];

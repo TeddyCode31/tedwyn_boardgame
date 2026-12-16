@@ -12,7 +12,7 @@ import {
 } from "@/components/collection/item-controls";
 import { OptionsManager } from "@/components/collection/options-manager";
 import { getCollectionItem } from "@/lib/collection/queries";
-import { formatDateFR } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 const getItem = cache(getCollectionItem);
 
@@ -25,10 +25,10 @@ export async function generateMetadata({
   const item = await getItem(id);
 
   return {
-    title: item?.name ?? "Fiche d'un jeu",
+    title: item?.name ?? "Game sheet",
     description: item
-      ? `Fiche de ${item.name} dans votre collection MeepleTable.`
-      : "Fiche d'un jeu de votre collection.",
+      ? `${item.name} in your MeepleTable collection.`
+      : "A game from your collection.",
   };
 }
 
@@ -54,8 +54,8 @@ export default async function CollectionItemPage({
   const players =
     item.minPlayers && item.maxPlayers
       ? item.minPlayers === item.maxPlayers
-        ? `${item.minPlayers} joueur${item.minPlayers > 1 ? "s" : ""}`
-        : `${item.minPlayers}–${item.maxPlayers} joueurs`
+        ? `${item.minPlayers} player${item.minPlayers > 1 ? "s" : ""}`
+        : `${item.minPlayers}–${item.maxPlayers} players`
       : null;
 
   return (
@@ -65,7 +65,7 @@ export default async function CollectionItemPage({
         className="label-mono text-brass-light/80 hover:text-brass-light focus-visible:outline-brass-light inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        La collection
+        The collection
       </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-8">
@@ -75,10 +75,10 @@ export default async function CollectionItemPage({
               {item.imageUrl ? (
                 <Image
                   src={item.imageUrl}
-                  alt={`Boîte de ${item.name}`}
+                  alt={`${item.name} box`}
                   fill
-                  // Voir collection-card.tsx : image saisie à la main =
-                  // domaine arbitraire, donc hors optimiseur Next.
+                  // See collection-card.tsx: an image entered by hand can be
+                  // on any domain, so it bypasses the Next optimiser.
                   unoptimized={item.isCustom}
                   sizes="(min-width: 1024px) 340px, 92vw"
                   className="object-cover"
@@ -94,30 +94,30 @@ export default async function CollectionItemPage({
 
           <PaperCard className="px-5 py-5">
             <p className="label-mono text-ink-faint text-[0.6rem]">
-              Données BoardGameGeek
+              BoardGameGeek data
             </p>
 
             <div className="border-ink/15 mt-5 space-y-2 border-t border-dashed pt-4 text-sm">
               <p className="flex items-center justify-between gap-3">
-                <span className="text-ink-faint">Ajouté le</span>
+                <span className="text-ink-faint">Added on</span>
                 <span className="text-ink font-mono text-xs">
-                  {formatDateFR(item.createdAt)}
+                  {formatDate(item.createdAt)}
                 </span>
               </p>
               <p className="flex items-center justify-between gap-3">
-                <span className="text-ink-faint">Complexité</span>
+                <span className="text-ink-faint">Complexity</span>
                 <span className="text-ink font-mono text-xs">
                   {item.weight !== null ? `${item.weight.toFixed(2)} / 5` : "—"}
                 </span>
               </p>
               <p className="flex items-center justify-between gap-3">
-                <span className="text-ink-faint">Âge minimum</span>
+                <span className="text-ink-faint">Minimum age</span>
                 <span className="text-ink font-mono text-xs">
-                  {item.minAge !== null ? `${item.minAge} ans` : "—"}
+                  {item.minAge !== null ? `${item.minAge}+` : "—"}
                 </span>
               </p>
               <p className="flex items-center justify-between gap-3">
-                <span className="text-ink-faint">Durée</span>
+                <span className="text-ink-faint">Playing time</span>
                 <span className="text-ink font-mono text-xs">
                   {item.playingTime !== null ? `${item.playingTime} min` : "—"}
                 </span>
@@ -125,7 +125,7 @@ export default async function CollectionItemPage({
               <p className="flex items-center justify-between gap-3">
                 <span className="text-ink-faint">Source</span>
                 <span className="text-ink font-mono text-xs">
-                  {item.isCustom ? "Saisie manuelle" : `BGG #${item.bggId}`}
+                  {item.isCustom ? "Manual entry" : `BGG #${item.bggId}`}
                 </span>
               </p>
             </div>
@@ -135,7 +135,7 @@ export default async function CollectionItemPage({
         <div className="space-y-6">
           <header>
             <p className="label-mono text-brass-light/80">
-              {item.isCustom ? "Fiche maison" : "Fiche BoardGameGeek"}
+              {item.isCustom ? "Custom entry" : "BoardGameGeek entry"}
             </p>
             <h1 className="font-display text-paper mt-2 text-3xl leading-tight font-semibold sm:text-4xl">
               {item.name}
@@ -161,7 +161,7 @@ export default async function CollectionItemPage({
               <h2 className="font-display text-ink text-lg font-semibold">Description</h2>
               <details className="group mt-3">
                 <summary className="label-mono text-brass-dark cursor-pointer list-none underline-offset-4 hover:underline">
-                  Lire la description
+                  Read the description
                 </summary>
                 <p className="text-ink-soft mt-3 text-sm leading-relaxed whitespace-pre-line">
                   {item.description}
@@ -172,13 +172,13 @@ export default async function CollectionItemPage({
 
           <PaperCard className="px-6 py-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-ink text-lg font-semibold">Réglages</h2>
+              <h2 className="font-display text-ink text-lg font-semibold">Settings</h2>
               <span className="label-mono text-ink-faint text-[0.55rem]">
-                {item.options.length} réglage{item.options.length > 1 ? "s" : ""}
+                {item.options.length} setting{item.options.length > 1 ? "s" : ""}
               </span>
             </div>
             <p className="text-ink-soft mt-1 mb-4 text-sm">
-              Extensions, plateaux, variantes : ils seront tirés au sort avant chaque
+              Expansions, boards, variants: they will be drawn at random before each
               match.
             </p>
             <OptionsManager itemId={item.id} options={item.options} />
@@ -187,7 +187,7 @@ export default async function CollectionItemPage({
           <PaperCard className="px-6 py-6">
             <h2 className="font-display text-ink text-lg font-semibold">Notes</h2>
             <p className="text-ink-soft mt-1 mb-4 text-sm">
-              Un souvenir, une règle maison, un conseil pour la prochaine partie.
+              A memory, a house rule, a tip for the next game.
             </p>
             <NotesEditor itemId={item.id} notes={item.notes} />
           </PaperCard>

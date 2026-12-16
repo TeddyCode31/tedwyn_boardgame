@@ -16,7 +16,7 @@ import {
 import { MatchCard } from "@/components/tournaments/match-card";
 import { GameFilter, WinsByGameChart } from "@/components/tournaments/stats-charts";
 import { PaperCard } from "@/components/design/paper-card";
-import { formatDateFR } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { getTournament } from "@/lib/tournaments/queries";
 import {
   computeGameBreakdown,
@@ -38,8 +38,8 @@ export async function generateMetadata({
   const tournament = await getTournamentCached(id);
 
   return {
-    title: tournament ? `Statistiques — ${tournament.name}` : "Statistiques",
-    description: "Victoires, séries et jeux favoris du tournoi.",
+    title: tournament ? `Statistics — ${tournament.name}` : "Statistics",
+    description: "Tournament wins, streaks and favourite games.",
   };
 }
 
@@ -72,24 +72,24 @@ export default async function TournamentStatsPage({
         className="label-mono text-brass-light/80 hover:text-brass-light focus-visible:outline-brass-light inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Le tournoi
+        The tournament
       </Link>
 
       <header className="mt-6">
-        <p className="label-mono text-brass-light/80">Tableau de bord</p>
+        <p className="label-mono text-brass-light/80">Dashboard</p>
         <h1 className="font-display text-paper mt-2 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
           {tournament.name}
         </h1>
         <p className="text-paper/65 mt-3 max-w-xl text-sm leading-relaxed">
-          {finished.length} partie{finished.length > 1 ? "s" : ""} terminée
-          {finished.length > 1 ? "s" : ""} sur {tournament.targetGames} — {draws} égalité
-          {draws > 1 ? "s" : ""}. Démarré le {formatDateFR(tournament.createdAt)}.
+          {finished.length} match{finished.length === 1 ? "" : "es"} finished out of{" "}
+          {tournament.targetGames} — {draws} draw{draws === 1 ? "" : "s"}. Started on{" "}
+          {formatDate(tournament.createdAt)}.
         </p>
       </header>
 
       <section className="mt-8" aria-labelledby="scores">
         <h2 id="scores" className="sr-only">
-          Score par joueur
+          Score by player
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {standings.map((standing, index) => {
@@ -127,11 +127,11 @@ export default async function TournamentStatsPage({
                 <p className="text-ink mt-3 font-mono text-3xl leading-none font-bold">
                   {standing.wins}
                   <span className="text-ink-faint ml-1 text-xs font-normal">
-                    victoire{standing.wins > 1 ? "s" : ""}
+                    win{standing.wins === 1 ? "" : "s"}
                   </span>
                 </p>
                 <p className="label-mono text-ink-faint mt-2 text-[0.55rem]">
-                  {standing.winRate.toFixed(1)}% de réussite
+                  {standing.winRate.toFixed(1)}% win rate
                 </p>
               </div>
             );
@@ -144,11 +144,11 @@ export default async function TournamentStatsPage({
           <div className="flex items-center gap-2">
             <BarChart3 className="text-brass-dark size-5" aria-hidden="true" />
             <h2 className="font-display text-ink text-xl font-semibold">
-              Victoires par jeu
+              Wins by game
             </h2>
           </div>
           <p className="text-ink-soft mt-1 mb-4 text-sm">
-            Chaque barre empile les victoires des joueurs sur un même jeu.
+            Each bar stacks players&apos; wins for the same game.
           </p>
           <WinsByGameChart players={tournament.players} rows={breakdown} />
         </PaperCard>
@@ -157,11 +157,11 @@ export default async function TournamentStatsPage({
           <div className="flex items-center gap-2">
             <Layers className="text-brass-dark size-5" aria-hidden="true" />
             <h2 className="font-display text-ink text-xl font-semibold">
-              Détail par jeu
+              Breakdown by game
             </h2>
           </div>
           <p className="text-ink-soft mt-1 mb-4 text-sm">
-            Choisissez un jeu pour voir qui le domine.
+            Pick a game to see who dominates it.
           </p>
           <GameFilter players={tournament.players} rows={breakdown} />
         </PaperCard>
@@ -170,47 +170,47 @@ export default async function TournamentStatsPage({
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <RecordCard
           icon={<Star className="size-4" aria-hidden="true" />}
-          label="Jeu le plus joué"
+          label="Most played game"
           value={mostPlayed ? mostPlayed.gameName : "—"}
           detail={
             mostPlayed
-              ? `${mostPlayed.total} partie${mostPlayed.total > 1 ? "s" : ""}`
-              : "Aucune partie"
+              ? `${mostPlayed.total} match${mostPlayed.total === 1 ? "" : "es"}`
+              : "No matches"
           }
         />
         <RecordCard
           icon={<Flame className="size-4" aria-hidden="true" />}
-          label="Meilleure série"
+          label="Best streak"
           value={
             bestStreak && bestStreak.bestStreak > 0
-              ? `${bestStreak.bestStreak} d'affilée`
+              ? `${bestStreak.bestStreak} in a row`
               : "—"
           }
           detail={
             bestStreak && bestStreak.bestStreak > 0
               ? bestStreak.displayName
-              : "Pas encore"
+              : "Not yet"
           }
         />
         <RecordCard
           icon={<Swords className="size-4" aria-hidden="true" />}
-          label="Série en cours"
+          label="Current streak"
           value={
             hottest && hottest.currentStreak > 0
-              ? `${hottest.currentStreak} victoire${hottest.currentStreak > 1 ? "s" : ""}`
+              ? `${hottest.currentStreak} win${hottest.currentStreak === 1 ? "" : "s"}`
               : "—"
           }
           detail={
             hottest && hottest.currentStreak > 0
               ? hottest.displayName
-              : "Personne sur une série"
+              : "Nobody on a run"
           }
         />
         <RecordCard
           icon={<Handshake className="size-4" aria-hidden="true" />}
-          label="Égalités"
+          label="Draws"
           value={String(draws)}
-          detail={draws > 1 ? "parties sans vainqueur" : "partie sans vainqueur"}
+          detail={draws === 1 ? "match without a winner" : "matches without a winner"}
         />
       </div>
 
@@ -218,11 +218,11 @@ export default async function TournamentStatsPage({
         <div className="flex items-center gap-2">
           <Crown className="text-brass-dark size-5" aria-hidden="true" />
           <h2 className="font-display text-ink text-xl font-semibold">
-            Le jeu de chacun
+            Everyone&apos;s game
           </h2>
         </div>
         <p className="text-ink-soft mt-1 mb-4 text-sm">
-          Le jeu où chaque joueur a remporté le plus de victoires.
+          The game where each player has picked up the most wins.
         </p>
 
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -247,8 +247,8 @@ export default async function TournamentStatsPage({
                 </p>
                 <p className="label-mono text-ink-faint mt-1 text-[0.55rem]">
                   {favourite
-                    ? `${favourite.wins} victoire${favourite.wins > 1 ? "s" : ""}`
-                    : "Aucune victoire"}
+                    ? `${favourite.wins} win${favourite.wins === 1 ? "" : "s"}`
+                    : "No wins"}
                 </p>
               </li>
             );
@@ -258,11 +258,9 @@ export default async function TournamentStatsPage({
 
       <PaperCard className="mt-6 px-5 py-6 sm:px-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-ink text-xl font-semibold">
-            Journal des matchs
-          </h2>
+          <h2 className="font-display text-ink text-xl font-semibold">Match log</h2>
           <span className="label-mono text-ink-faint text-[0.55rem]">
-            {tournament.matches.length} entrée{tournament.matches.length > 1 ? "s" : ""}
+            {tournament.matches.length} entr{tournament.matches.length === 1 ? "y" : "ies"}
           </span>
         </div>
 
@@ -279,7 +277,7 @@ export default async function TournamentStatsPage({
           </ul>
         ) : (
           <p className="border-ink/20 text-ink-soft mt-4 rounded-sm border border-dashed px-4 py-8 text-center text-sm">
-            Aucun match encore. Le journal se remplira au fil des parties.
+            No match yet. The log will fill up as you play.
           </p>
         )}
       </PaperCard>

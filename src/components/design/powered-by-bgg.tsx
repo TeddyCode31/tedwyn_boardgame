@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type PoweredByBggProps = {
   className?: string;
-  /** Texte complémentaire affiché sous le badge. */
+  /** Optional caption displayed under the badge. */
   withCaption?: boolean;
 };
 
@@ -16,7 +16,7 @@ export function PoweredByBgg({ className, withCaption = false }: PoweredByBggPro
         target="_blank"
         rel="noopener noreferrer"
         className="focus-visible:outline-brass-light inline-flex rounded-full transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4"
-        aria-label="Powered by BoardGameGeek (nouvel onglet)"
+        aria-label="Powered by BoardGameGeek (new tab)"
       >
         <Image
           src="/powered-by-bgg.svg"
@@ -28,8 +28,8 @@ export function PoweredByBgg({ className, withCaption = false }: PoweredByBggPro
       </Link>
       {withCaption ? (
         <p className="text-paper/60 max-w-xs text-xs leading-relaxed">
-          Données de jeux fournies par BoardGameGeek, utilisées sans modification pour un
-          usage non commercial.
+          Game data provided by BoardGameGeek, used without modification for
+          non-commercial purposes.
         </p>
       ) : null}
     </div>

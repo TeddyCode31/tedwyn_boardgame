@@ -3,10 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicConfig } from "@/lib/env";
 
-/** Pages accessibles sans connexion. */
+/** Pages accessible without signing in. */
 const PUBLIC_ROUTES = new Set(["/", "/login", "/about"]);
 
-/** Préfixes accessibles sans connexion (callbacks d'auth). */
+/** Prefixes accessible without signing in (auth callbacks). */
 const PUBLIC_PREFIXES = ["/auth"];
 
 function isPublicPath(pathname: string) {
@@ -21,14 +21,14 @@ export async function updateSession(request: NextRequest) {
 
   const config = getSupabasePublicConfig();
 
-  // Mode dégradé : sans Supabase, l'application reste consultable,
-  // mais les pages privées renvoient vers l'écran de connexion.
+  // Degraded mode: without Supabase the app stays viewable, but private pages
+  // redirect to the login screen.
   if (!config) {
     if (!isPublicPath(request.nextUrl.pathname)) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
       redirectUrl.search = "";
-      redirectUrl.searchParams.set("erreur", "configuration");
+      redirectUrl.searchParams.set("error", "configuration");
       return NextResponse.redirect(redirectUrl);
     }
     return response;

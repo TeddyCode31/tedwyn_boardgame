@@ -5,8 +5,8 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getServiceRoleKey, getSupabasePublicConfig } from "@/lib/env";
 
 /**
- * Client « service role » : contourne la RLS.
- * Réservé au serveur (cache BoardGameGeek, agrégats). Ne jamais l'exposer au navigateur.
+ * Service role client: bypasses RLS.
+ * Server only (BoardGameGeek cache, aggregates). Never expose it to the browser.
  */
 export function createAdminClient() {
   const config = getSupabasePublicConfig();

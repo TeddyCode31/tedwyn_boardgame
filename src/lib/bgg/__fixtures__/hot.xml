@@ -12,7 +12,7 @@
   </item>
   <item id="999" rank="3">
     <thumbnail value="javascript:alert(1)"/>
-    <name value="Jeu sans image valide"/>
+    <name value="Game without valid image"/>
     <yearpublished value="2024"/>
   </item>
 </items>

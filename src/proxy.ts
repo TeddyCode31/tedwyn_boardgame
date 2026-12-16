@@ -8,9 +8,9 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Toutes les routes sauf :
-     * - les fichiers internes de Next.js
-     * - les fichiers statiques (images, polices, favicon…)
+     * Every route except:
+     * - Next.js internal files
+     * - static files (images, fonts, favicon…)
      */
     "/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|woff2?)$).*)",
   ],

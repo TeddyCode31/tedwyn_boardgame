@@ -7,7 +7,7 @@ import { MatchCard } from "@/components/tournaments/match-card";
 import { MatchLauncher } from "@/components/tournaments/match-launcher";
 import { TournamentLifecycle } from "@/components/tournaments/tournament-lifecycle";
 import { PaperCard } from "@/components/design/paper-card";
-import { formatDateFR } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { getTournament, listCollectionGamesForMatch } from "@/lib/tournaments/queries";
 import { computeStandings, tournamentWinners } from "@/lib/tournaments/stats";
 import { playerBgClass } from "@/lib/tournaments/player-colors";
@@ -24,10 +24,10 @@ export async function generateMetadata({
   const tournament = await getTournamentCached(id);
 
   return {
-    title: tournament?.name ?? "Tournoi",
+    title: tournament?.name ?? "Tournament",
     description: tournament
-      ? `Tournoi ${tournament.name} : classement, matchs et statistiques.`
-      : "Tournoi MeepleTable.",
+      ? `Tournament ${tournament.name}: standings, matches and statistics.`
+      : "MeepleTable tournament.",
   };
 }
 
@@ -59,15 +59,15 @@ export default async function TournamentPage({
         className="label-mono text-brass-light/80 hover:text-brass-light focus-visible:outline-brass-light inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Les tournois
+        Tournaments
       </Link>
 
       <header className="mt-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="label-mono text-brass-light/80">
-              {readOnly ? "Tournoi clôturé" : "Tournoi en cours"} ·{" "}
-              {formatDateFR(tournament.createdAt)}
+              {readOnly ? "Closed tournament" : "Active tournament"} ·{" "}
+              {formatDate(tournament.createdAt)}
             </p>
             <h1 className="font-display text-paper mt-2 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
               {tournament.name}
@@ -75,16 +75,17 @@ export default async function TournamentPage({
             <p className="text-paper/65 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <Users className="size-4" aria-hidden="true" />
-                {tournament.players.length} joueurs
+                {tournament.players.length} player
+                {tournament.players.length > 1 ? "s" : ""}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Swords className="size-4" aria-hidden="true" />
-                {finished.length} / {tournament.targetGames} parties
+                {finished.length} / {tournament.targetGames} matches
               </span>
               {ongoing.length > 0 ? (
                 <span className="text-brass-light inline-flex items-center gap-1.5">
                   <Clock className="size-4" aria-hidden="true" />
-                  {ongoing.length} en cours
+                  {ongoing.length} in progress
                 </span>
               ) : null}
             </p>
@@ -92,7 +93,7 @@ export default async function TournamentPage({
 
           <Link href={`/tournaments/${tournament.id}/stats`} className="btn-brass gap-2">
             <BarChart3 className="size-4" aria-hidden="true" />
-            Statistiques
+            Statistics
           </Link>
         </div>
 
@@ -103,7 +104,7 @@ export default async function TournamentPage({
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Progression du tournoi"
+            aria-label="Tournament progress"
           >
             <div
               className="bg-brass h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
@@ -111,7 +112,7 @@ export default async function TournamentPage({
             />
           </div>
           <p className="label-mono text-paper/45 mt-1.5 text-[0.55rem]">
-            {progress}% du parcours
+            {progress}% complete
           </p>
         </div>
       </header>
@@ -121,25 +122,24 @@ export default async function TournamentPage({
           <PaperCard tilt="left" paperclip className="px-6 py-6">
             <p className="label-mono text-brass-dark flex items-center gap-1.5 text-[0.6rem]">
               <Trophy className="size-4" aria-hidden="true" />
-              Palmarès
+              Honours board
             </p>
             <p className="font-display text-ink mt-2 text-2xl font-semibold">
               {winners.map((winner) => winner.displayName).join(" & ")}
             </p>
             <p className="text-ink-soft mt-1 text-sm">
               {winners.length > 1
-                ? `${winners[0].wins} victoires chacun, à égalité en tête.`
-                : `${winners[0].wins} victoire${winners[0].wins > 1 ? "s" : ""} sur ${finished.length} partie${finished.length > 1 ? "s" : ""}.`}
+                ? `${winners[0].wins} wins each, tied at the top.`
+                : `${winners[0].wins} win${winners[0].wins > 1 ? "s" : ""} out of ${finished.length} match${finished.length > 1 ? "es" : ""}.`}
             </p>
           </PaperCard>
         ) : null}
 
         <PaperCard className="overflow-hidden">
           <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
-            <h2 className="font-display text-ink text-xl font-semibold">Classement</h2>
+            <h2 className="font-display text-ink text-xl font-semibold">Standings</h2>
             <span className="label-mono text-ink-faint text-[0.55rem]">
-              {finished.length} partie{finished.length > 1 ? "s" : ""} comptée
-              {finished.length > 1 ? "s" : ""}
+              {finished.length} match{finished.length === 1 ? "" : "es"} counted
             </span>
           </div>
 
@@ -151,19 +151,19 @@ export default async function TournamentPage({
                     #
                   </th>
                   <th className="label-mono text-ink-faint px-3 py-2 text-left text-[0.55rem] font-normal">
-                    Joueur
+                    Player
                   </th>
                   <th className="label-mono text-ink-faint px-3 py-2 text-right text-[0.55rem] font-normal">
-                    V
+                    W
                   </th>
                   <th className="label-mono text-ink-faint px-3 py-2 text-right text-[0.55rem] font-normal">
                     %
                   </th>
                   <th className="label-mono text-ink-faint px-3 py-2 text-right text-[0.55rem] font-normal">
-                    Série
+                    Streak
                   </th>
                   <th className="label-mono text-ink-faint px-3 py-2 text-right text-[0.55rem] font-normal">
-                    Record
+                    Best
                   </th>
                 </tr>
               </thead>
@@ -199,7 +199,7 @@ export default async function TournamentPage({
                         </span>
                         {standing.position === 1 ? (
                           <span className="label-mono border-ink/15 text-ink-faint rounded-full border px-1.5 py-0.5 text-[0.45rem]">
-                            vous
+                            you
                           </span>
                         ) : null}
                       </span>
@@ -223,9 +223,9 @@ export default async function TournamentPage({
           </div>
 
           <p className="border-ink/15 text-ink-faint border-t border-dashed px-5 py-3 text-[0.65rem] sm:px-6">
-            V = victoires · % = victoires sur les parties terminées · Série = victoires
-            d&apos;affilée en cours · Record = meilleure série.
-            {finished.length > 0 ? ` Égalités : ${standings[0]?.draws ?? 0}.` : ""}
+            W = wins · % = wins over finished matches · Streak = current winning run ·
+            Best = best run.
+            {finished.length > 0 ? ` Draws: ${standings[0]?.draws ?? 0}.` : ""}
           </p>
         </PaperCard>
 
@@ -243,12 +243,12 @@ export default async function TournamentPage({
               <div className="flex items-center gap-2">
                 <Dices className="text-brass-dark size-5" aria-hidden="true" />
                 <h2 className="font-display text-ink text-xl font-semibold">
-                  Lancer un match
+                  Start a match
                 </h2>
               </div>
               <p className="text-ink-soft mt-1 mb-5 text-sm">
-                Choisissez un jeu de votre collection, ou laissez le hasard décider. Les
-                réglages sont tirés au sort puis restent modifiables.
+                Pick a game from your collection, or let chance decide. Settings are drawn
+                at random and remain editable.
               </p>
               <MatchLauncher
                 tournamentId={tournament.id}
@@ -269,12 +269,9 @@ export default async function TournamentPage({
 
         <PaperCard className="px-5 py-6 sm:px-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-ink text-xl font-semibold">
-              Journal des matchs
-            </h2>
+            <h2 className="font-display text-ink text-xl font-semibold">Match log</h2>
             <span className="label-mono text-ink-faint text-[0.55rem]">
-              {tournament.matches.length} entrée
-              {tournament.matches.length > 1 ? "s" : ""}
+              {tournament.matches.length} entr{tournament.matches.length === 1 ? "y" : "ies"}
             </span>
           </div>
 
@@ -291,7 +288,7 @@ export default async function TournamentPage({
             </ul>
           ) : (
             <p className="border-ink/20 text-ink-soft mt-4 rounded-sm border border-dashed px-4 py-8 text-center text-sm">
-              Aucun match encore. Lancez le premier avec le bouton ci-dessus.
+              No match yet. Start the first one with the button above.
             </p>
           )}
         </PaperCard>

@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const TEST_EMAIL = process.env.E2E_EMAIL ?? "e2e@meepletable.test";
 
-/** Charge .env.local (et .env) sans dépendance supplémentaire. */
+/** Loads .env.local (and .env) without an extra dependency. */
 function loadEnv() {
   for (const file of [".env.local", ".env"]) {
     try {
@@ -17,14 +17,14 @@ function loadEnv() {
         process.env[key] = rawValue.replace(/^["']|["']$/g, "");
       }
     } catch {
-      // Fichier absent : on garde les variables déjà présentes.
+      // File missing: keep the variables that are already present.
     }
   }
 }
 
 /**
- * Prépare un utilisateur de test et une collection minimale,
- * puis enregistre une session Playwright valide.
+ * Prepares a test user and a minimal collection, then saves a valid Playwright
+ * session.
  */
 export default async function globalSetup() {
   loadEnv();
@@ -34,7 +34,7 @@ export default async function globalSetup() {
 
   if (!url || !serviceRole) {
     throw new Error(
-      "E2E : renseignez NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY dans .env.local.",
+      "E2E: set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local.",
     );
   }
 
@@ -54,7 +54,7 @@ export default async function globalSetup() {
       user_metadata: { display_name: "Tedwyn" },
     });
     if (error || !data.user) {
-      throw error ?? new Error("E2E : impossible de créer l'utilisateur de test.");
+      throw error ?? new Error("E2E: could not create the test user.");
     }
     user = data.user;
   }
@@ -72,7 +72,6 @@ export default async function globalSetup() {
       .insert({
         user_id: user.id,
         custom_name: "Harmonies",
-        duration: "mid",
       })
       .select("id")
       .single();
@@ -82,14 +81,14 @@ export default async function globalSetup() {
     await admin.from("game_options").insert([
       {
         collection_item_id: item.id,
-        label: "Plateau",
+        label: "Board",
         kind: "choice",
-        choices: ["Eau", "Terre"],
+        choices: ["Water", "Land"],
         position: 0,
       },
       {
         collection_item_id: item.id,
-        label: "Extension",
+        label: "Expansion",
         kind: "boolean",
         choices: null,
         position: 1,
@@ -103,7 +102,7 @@ export default async function globalSetup() {
   });
 
   if (linkError || !link.properties.hashed_token) {
-    throw linkError ?? new Error("E2E : impossible de générer le lien magique.");
+    throw linkError ?? new Error("E2E: could not generate the magic link.");
   }
 
   const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";

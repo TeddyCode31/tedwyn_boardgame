@@ -6,7 +6,7 @@ import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/b
 export const dynamic = "force-dynamic";
 
 /**
- * Proxy serveur d'une fiche BoardGameGeek, avec cache partagé (30 jours).
+ * Server proxy for a BoardGameGeek game sheet, with a shared cache (30 days).
  */
 export async function GET(
   _request: NextRequest,
@@ -20,7 +20,7 @@ export async function GET(
 
   if (!Number.isInteger(bggId) || bggId <= 0) {
     return NextResponse.json(
-      { error: "Identifiant de jeu invalide.", code: "bad_request" },
+      { error: "Invalid game id.", code: "bad_request" },
       { status: 400 },
     );
   }
@@ -29,7 +29,7 @@ export async function GET(
     const game = await getGameWithCache(bggId);
     return NextResponse.json({ game });
   } catch (error) {
-    // Sans token, une fiche déjà en cache reste servie par getGameWithCache.
+    // Without a token, a sheet already in cache is still served by getGameWithCache.
     if (error instanceof BggNotConfiguredError && !bggClient.isConfigured()) {
       return bggNotConfiguredResponse();
     }

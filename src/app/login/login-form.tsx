@@ -25,8 +25,8 @@ const loginSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, "Renseignez votre adresse e-mail.")
-    .email("Cette adresse e-mail n'est pas valide."),
+    .min(1, "Enter your email address.")
+    .email("This email address is not valid."),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -77,7 +77,7 @@ export function LoginForm({ next }: { next?: string }) {
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </span>
         <div className="space-y-2">
-          <h2 className="font-display text-ink text-xl font-semibold">Lien envoyé</h2>
+          <h2 className="font-display text-ink text-xl font-semibold">Link sent</h2>
           <p className="text-ink-soft text-sm leading-relaxed">{result.message}</p>
         </div>
         <Button
@@ -86,7 +86,7 @@ export function LoginForm({ next }: { next?: string }) {
           onClick={() => setResult(null)}
           className="w-full"
         >
-          Utiliser une autre adresse
+          Use another address
         </Button>
       </div>
     );
@@ -101,7 +101,7 @@ export function LoginForm({ next }: { next?: string }) {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Adresse e-mail</FormLabel>
+                <FormLabel>Email address</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Mail
@@ -113,7 +113,7 @@ export function LoginForm({ next }: { next?: string }) {
                       type="email"
                       autoComplete="email"
                       inputMode="email"
-                      placeholder="vous@exemple.fr"
+                      placeholder="you@example.com"
                       className="bg-paper h-11 pl-9"
                     />
                   </div>
@@ -137,14 +137,14 @@ export function LoginForm({ next }: { next?: string }) {
             {pending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : null}
-            Recevoir un lien de connexion
+            Send a sign-in link
           </Button>
         </form>
       </Form>
 
       <div className="flex items-center gap-3" aria-hidden="true">
         <span className="bg-ink/15 h-px flex-1" />
-        <span className="label-mono text-ink-faint text-[0.6rem]">ou</span>
+        <span className="label-mono text-ink-faint text-[0.6rem]">or</span>
         <span className="bg-ink/15 h-px flex-1" />
       </div>
 
@@ -152,13 +152,13 @@ export function LoginForm({ next }: { next?: string }) {
         {next ? <input type="hidden" name="next" value={next} /> : null}
         <Button type="submit" variant="outline" size="lg" className="w-full">
           <GoogleIcon />
-          Continuer avec Google
+          Continue with Google
         </Button>
       </form>
 
       <p className="text-ink-faint text-center text-xs leading-relaxed">
-        Pas de mot de passe : un lien unique vous connecte. Les autres joueurs de vos
-        tournois n&apos;ont pas besoin de compte.
+        No password: a single link signs you in. Other players in your tournaments do
+        not need an account.
       </p>
     </div>
   );

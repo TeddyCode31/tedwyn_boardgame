@@ -5,8 +5,8 @@ import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/b
 export const dynamic = "force-dynamic";
 
 /**
- * Proxy serveur de recherche BoardGameGeek.
- * Le token reste côté serveur.
+ * Server proxy for BoardGameGeek search.
+ * The token stays server-side.
  */
 export async function GET(request: NextRequest) {
   const denied = await requireUser();

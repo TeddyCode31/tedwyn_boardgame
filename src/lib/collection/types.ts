@@ -1,7 +1,7 @@
 /**
- * Le filtre Fast/Mid/Big a été remplacé par un filtrage sur les métadonnées
- * BoardGameGeek (complexité, âge minimum, durée réelle), combinables entre
- * elles. Voir `src/lib/collection/filters.ts`.
+ * The Fast/Mid/Big filter has been replaced by filtering on BoardGameGeek
+ * metadata (complexity, minimum age, playing time), combined with each other.
+ * See `src/lib/collection/filters.ts`.
  */
 
 export type CollectionItemSummary = {
@@ -10,16 +10,16 @@ export type CollectionItemSummary = {
   imageUrl: string | null;
   year: number | null;
   rating: number | null;
-  /** Métadonnées BoardGameGeek servant au filtrage. `null` si non fournies. */
+  /** BoardGameGeek metadata used for filtering. `null` when missing. */
   weight: number | null;
   minAge: number | null;
   playingTime: number | null;
   bggId: number | null;
   isCustom: boolean;
   /**
-   * Fiche marquée « extension » par BoardGameGeek. Une extension reste un
-   * élément de collection à part entière (on sait qu'on la possède), mais elle
-   * n'est pas présentée comme un jeu autonome et n'est jamais tirée au sort.
+   * Sheet marked as an "expansion" by BoardGameGeek. An expansion remains a
+   * collection item in its own right (we know we own it), but it is not shown
+   * as a standalone game and is never drawn at random.
    */
   isExpansion: boolean;
   optionCount: number;

@@ -1,4 +1,4 @@
-/** Couleurs de joueurs (tokens CSS, utilisables en style inline et en classes). */
+/** Player colours (CSS tokens, usable in inline styles and classes). */
 export const PLAYER_COLOR_VARS = [
   "var(--player-1)",
   "var(--player-2)",

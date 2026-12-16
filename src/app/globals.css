@@ -4,34 +4,34 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------ */
-/*  Tokens MeepleTable — « fiches bristol sur feutre »                 */
+/*  MeepleTable tokens — "index cards on felt"                         */
 /* ------------------------------------------------------------------ */
 :root {
   --radius: 0.375rem;
 
-  /* Feutre (fonds) */
+  /* Felt (backgrounds) */
   --felt: #223227;
   --felt-deep: #1a2620;
   --felt-raised: #2b3e32;
   --felt-line: #3b5142;
 
-  /* Papier bristol */
+  /* Index card paper */
   --paper: #f2e9d3;
   --paper-shade: #e9dcc0;
   --paper-border: #e1d3ac;
   --paper-line: #c9b58c;
 
-  /* Encre */
+  /* Ink */
   --ink: #2b2013;
   --ink-soft: #5b4a35;
   --ink-faint: #7d6a52;
 
-  /* Laiton */
+  /* Brass */
   --brass: #c08a2e;
   --brass-light: #d9a94a;
   --brass-dark: #8a6118;
 
-  /* Joueurs 1 → 8 */
+  /* Players 1 → 8 */
   --player-1: #c1592c;
   --player-1-ink: #a34520;
   --player-2: #2f7a73;
@@ -49,7 +49,7 @@
   --player-8: #8c6239;
   --player-8-ink: #7c542e;
 
-  /* Jetons sémantiques shadcn — surfaces « papier » */
+  /* shadcn semantic tokens — "paper" surfaces */
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--paper);
@@ -212,10 +212,10 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  Utilitaires signature                                              */
+/*  Signature utilities                                                */
 /* ------------------------------------------------------------------ */
 
-/* Étiquette en capitales Space Mono */
+/* Space Mono uppercase label */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -225,7 +225,7 @@
   font-weight: 400;
 }
 
-/* Fiche bristol : double filet + ombre portée */
+/* Index card: double rule + drop shadow */
 @utility paper-sheet {
   position: relative;
   background-color: var(--paper);
@@ -247,7 +247,7 @@
   }
 }
 
-/* Bouton contour laiton, capitales Space Mono */
+/* Brass outline button, Space Mono uppercase */
 @utility btn-brass {
   display: inline-flex;
   align-items: center;
@@ -308,7 +308,7 @@
   }
 }
 
-/* Pastille de filtre arrondie */
+/* Rounded filter pill */
 @utility pill {
   display: inline-flex;
   align-items: center;

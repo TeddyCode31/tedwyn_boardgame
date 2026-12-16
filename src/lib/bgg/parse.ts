@@ -18,7 +18,7 @@ const parser = new XMLParser({
   trimValues: true,
   processEntities: true,
   isArray: (_tagName, jPath) => jPath === "items.item",
-  // La description BGG contient du HTML : on la garde brute puis on la nettoie.
+  // The BGG description contains HTML: keep it raw, then clean it.
   stopNodes: ["items.item.description"],
 });
 
@@ -87,8 +87,8 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 /**
- * Nettoie une description BGG : décode les entités puis retire les balises HTML.
- * On décode d'abord pour traiter aussi les balises encodées (`&lt;br/&gt;`).
+ * Cleans a BGG description: decodes entities, then strips HTML tags.
+ * Decoding comes first so encoded tags (`&lt;br/&gt;`) are handled too.
  */
 export function cleanBggText(input: string | null | undefined): string | null {
   if (!input) return null;
@@ -133,7 +133,7 @@ function normalizeYear(value: number | null): number | null {
   return year >= 1000 && year <= 2100 ? year : null;
 }
 
-/** Parse la réponse de `/xmlapi2/search`. */
+/** Parses the `/xmlapi2/search` response. */
 export function parseSearchXml(xml: string): BggSearchResult[] {
   const document = parseXml(xml);
   const items = asArray(asRecord(document?.items)?.item);
@@ -159,7 +159,7 @@ export function parseSearchXml(xml: string): BggSearchResult[] {
   return results;
 }
 
-/** Parse la réponse de `/xmlapi2/thing?id=…&stats=1`. */
+/** Parses the `/xmlapi2/thing?id=…&stats=1` response. */
 export function parseThingXml(xml: string): BggGame | null {
   const document = parseXml(xml);
   const item = asRecord(firstNode(asRecord(document?.items)?.item));
@@ -182,27 +182,27 @@ export function parseThingXml(xml: string): BggGame | null {
     readNumber(item.maxplaytime) ??
     readNumber(item.minplaytime);
 
-  // BGG renvoie `averageweight = 0` pour un jeu que personne n'a encore noté.
-  // C'est une absence de donnée, pas une complexité de 0 : sans ce filtre, tous
-  // les jeux non notés atterriraient dans la tranche « la plus simple ».
+  // BGG returns `averageweight = 0` for a game nobody has rated yet. That is
+  // missing data, not a complexity of 0: without this filter, every unrated
+  // game would land in the "simplest" bucket.
   const rawWeight = readNumber(ratings?.averageweight);
   const weight =
     rawWeight !== null && rawWeight >= 1 && rawWeight <= 5
       ? Math.round(rawWeight * 100) / 100
       : null;
 
-  // `type="boardgameexpansion"` sur la fiche elle-même.
+  // `type="boardgameexpansion"` on the sheet itself.
   const itemType = readAttr(item, "@_type") === "boardgameexpansion"
     ? "expansion"
     : "base";
 
-  // Liens de type `boardgameexpansion`, conservés bruts.
+  // `boardgameexpansion` links, kept raw.
   //
-  // BGG emploie le même type de lien dans les deux sens : sur un jeu de base
-  // ils désignent ses extensions, sur une extension ils désignent son ou ses
-  // jeux de base. On ne tranche donc pas ici — c'est l'appelant qui oriente la
-  // relation d'après `type`. Conserver les deux sens permet de reconstruire le
-  // rattachement quelle que soit la fiche rencontrée en premier.
+  // BGG uses the same link type in both directions: on a base game they point
+  // to its expansions, on an expansion they point to its base game(s). We do
+  // not decide here — the caller orients the relation from `type`. Keeping
+  // both directions lets the link be rebuilt whichever sheet is encountered
+  // first.
   const expansionLinks = asArray(item.link)
     .filter((node) => readAttr(node, "@_type") === "boardgameexpansion")
     .map((node) => toNumber(readAttr(node, "@_id")))
@@ -239,7 +239,7 @@ export function parseThingXml(xml: string): BggGame | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Parse la réponse de `/xmlapi2/hot?type=boardgame`. */
+/** Parses the `/xmlapi2/hot?type=boardgame` response. */
 export function parseHotXml(xml: string): BggHotItem[] {
   const document = parseXml(xml);
   const items = asArray(asRecord(document?.items)?.item);

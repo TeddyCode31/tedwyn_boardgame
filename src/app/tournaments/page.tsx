@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Plus, Trophy } from "lucide-react";
 import { PaperCard } from "@/components/design/paper-card";
-import { formatDateFR } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { listTournaments } from "@/lib/tournaments/queries";
 
 export const metadata: Metadata = {
-  title: "Mes tournois",
-  description: "Tous vos tournois, leur progression et leur classement.",
+  title: "My tournaments",
+  description: "All your tournaments, their progress and their standings.",
 };
 
 export default async function TournamentsPage() {
@@ -17,20 +17,20 @@ export default async function TournamentsPage() {
     <div className="mx-auto w-full max-w-5xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label-mono text-brass-light/80">Les tournois</p>
+          <p className="label-mono text-brass-light/80">Tournaments</p>
           <h1 className="font-display text-paper mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
-            Le carnet de compétition
+            The competition notebook
           </h1>
           <p className="text-paper/65 mt-3 max-w-xl text-sm leading-relaxed">
             {tournaments.length === 0
-              ? "Aucun tournoi pour l'instant. Ouvrez le premier et choisissez vos parties."
-              : `${tournaments.length} tournoi${tournaments.length > 1 ? "s" : ""} — ${tournaments.filter((t) => t.status === "active").length} en cours.`}
+              ? "No tournament yet. Open the first one and pick your matches."
+              : `${tournaments.length} tournament${tournaments.length > 1 ? "s" : ""} — ${tournaments.filter((t) => t.status === "active").length} active.`}
           </p>
         </div>
 
         <Link href="/tournaments/new" className="btn-brass-solid gap-2">
           <Plus className="size-4" aria-hidden="true" />
-          Nouveau tournoi
+          New tournament
         </Link>
       </header>
 
@@ -57,8 +57,8 @@ export default async function TournamentsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="label-mono text-ink-faint text-[0.55rem]">
-                          {finished ? "Clôturé" : "En cours"} ·{" "}
-                          {formatDateFR(tournament.createdAt)}
+                          {finished ? "Closed" : "In progress"} ·{" "}
+                          {formatDate(tournament.createdAt)}
                         </p>
                         <h2 className="font-display text-ink mt-2 truncate text-xl font-semibold">
                           {tournament.name}
@@ -71,14 +71,14 @@ export default async function TournamentsPage() {
                             : "label-mono border-brass-dark/30 bg-brass/15 text-brass-dark shrink-0 rounded-full border px-2.5 py-1 text-[0.5rem]"
                         }
                       >
-                        {finished ? "Terminé" : "Actif"}
+                        {finished ? "Finished" : "Active"}
                       </span>
                     </div>
 
                     <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
                       <div className="border-ink/10 bg-paper-shade/60 rounded-sm border px-2 py-2">
                         <dt className="label-mono text-ink-faint text-[0.5rem]">
-                          Joueurs
+                          Players
                         </dt>
                         <dd className="text-ink mt-1 font-mono text-lg font-bold">
                           {tournament.playerCount}
@@ -86,7 +86,7 @@ export default async function TournamentsPage() {
                       </div>
                       <div className="border-ink/10 bg-paper-shade/60 rounded-sm border px-2 py-2">
                         <dt className="label-mono text-ink-faint text-[0.5rem]">
-                          Parties
+                          Matches
                         </dt>
                         <dd className="text-ink mt-1 font-mono text-lg font-bold">
                           {tournament.playedCount}
@@ -97,7 +97,7 @@ export default async function TournamentsPage() {
                       </div>
                       <div className="border-ink/10 bg-paper-shade/60 rounded-sm border px-2 py-2">
                         <dt className="label-mono text-ink-faint text-[0.5rem]">
-                          En tête
+                          Leading
                         </dt>
                         <dd className="font-display text-ink mt-1 truncate text-sm font-semibold">
                           {tournament.leaderNames.length > 0
@@ -114,7 +114,7 @@ export default async function TournamentsPage() {
                         aria-valuenow={progress}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label="Progression du tournoi"
+                        aria-label="Tournament progress"
                       >
                         <div
                           className="bg-brass h-full rounded-full"
@@ -125,7 +125,7 @@ export default async function TournamentsPage() {
 
                     <div className="border-ink/15 mt-4 flex items-center justify-between border-t border-dashed pt-3">
                       <span className="label-mono text-ink-faint text-[0.55rem]">
-                        {finished ? "Voir le palmarès" : "Reprendre la partie"}
+                        {finished ? "View the honours board" : "Resume the game"}
                       </span>
                       <ArrowUpRight
                         className="text-brass-dark size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -141,14 +141,14 @@ export default async function TournamentsPage() {
       ) : (
         <div className="border-felt-line mt-10 rounded-sm border border-dashed px-6 py-16 text-center">
           <Trophy className="text-brass-light/60 mx-auto size-9" aria-hidden="true" />
-          <p className="font-display text-paper mt-4 text-xl">Aucun tournoi encore</p>
+          <p className="font-display text-paper mt-4 text-xl">No tournaments yet</p>
           <p className="text-paper/60 mx-auto mt-2 max-w-sm text-sm leading-relaxed">
-            Choisissez un nombre de parties, ajoutez vos joueurs, puis lancez les matchs.
-            Le classement se tient tout seul.
+            Pick a number of matches, add your players, then start the matches. The
+            standings keep themselves.
           </p>
           <Link href="/tournaments/new" className="btn-brass mt-6 gap-2">
             <Plus className="size-4" aria-hidden="true" />
-            Créer un tournoi
+            Create a tournament
           </Link>
         </div>
       )}

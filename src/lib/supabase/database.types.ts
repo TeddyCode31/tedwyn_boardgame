@@ -1,8 +1,8 @@
 /**
- * Types de la base MeepleTable.
+ * MeepleTable database types.
  *
- * Ce fichier reproduit la sortie de `supabase gen types typescript`.
- * Pour le régénérer après une migration :
+ * This file mirrors the output of `supabase gen types typescript`.
+ * To regenerate it after a migration:
  *
  *   npm run db:types
  */

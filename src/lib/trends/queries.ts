@@ -34,7 +34,7 @@ export async function listAppTrends(limit = 8): Promise<AppTrend[]> {
   });
 
   if (error) {
-    console.error("[MeepleTable] trending_app_games :", error.message);
+    console.error("[MeepleTable] trending_app_games:", error.message);
     return [];
   }
 
@@ -47,7 +47,7 @@ export async function listAppTrends(limit = 8): Promise<AppTrend[]> {
   }));
 }
 
-/** Tendances BGG, mises en cache une heure côté fetch Next. */
+/** BGG trends, cached for one hour on the Next fetch side. */
 export async function listBggHot(limit = 8): Promise<TrendsResult<HotTrend>> {
   if (!bggClient.isConfigured()) {
     return { status: "not_configured" };
@@ -66,13 +66,13 @@ export async function listBggHot(limit = 8): Promise<TrendsResult<HotTrend>> {
       })),
     };
   } catch (error) {
-    console.error("[MeepleTable] listBggHot :", error);
+    console.error("[MeepleTable] listBggHot:", error);
     return {
       status: "error",
       message:
         error instanceof BggError
           ? error.message
-          : "Les tendances BoardGameGeek sont indisponibles pour le moment.",
+          : "BoardGameGeek trends are unavailable right now.",
     };
   }
 }

@@ -34,7 +34,7 @@ export function SiteHeader({ profile }: { profile: HeaderProfile | null }) {
               href="/login"
               className="btn-brass-solid hidden text-[0.65rem] sm:inline-flex"
             >
-              Se connecter
+              Sign in
             </Link>
           )}
 
@@ -43,7 +43,7 @@ export function SiteHeader({ profile }: { profile: HeaderProfile | null }) {
             onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
             aria-controls="menu-mobile"
-            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
             className="border-brass/50 text-brass-light hover:bg-brass/15 focus-visible:outline-brass-light grid size-10 place-items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -74,7 +74,7 @@ export function SiteHeader({ profile }: { profile: HeaderProfile | null }) {
               onClick={closeMobile}
               className="btn-brass-solid mt-3 w-full"
             >
-              Se connecter
+              Sign in
             </Link>
           )}
         </div>

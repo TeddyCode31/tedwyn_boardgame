@@ -12,28 +12,28 @@ const createTournamentSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Le nom du tournoi est obligatoire.")
-    .max(120, "Le nom du tournoi est trop long."),
+    .min(1, "The tournament name is required.")
+    .max(120, "The tournament name is too long."),
   targetGames: z
     .number()
-    .int("Le nombre de parties doit être un entier.")
-    .min(1, "Il faut au moins une partie.")
-    .max(200, "Le tournoi ne peut pas dépasser 200 parties."),
+    .int("The number of matches must be a whole number.")
+    .min(1, "At least one match is required.")
+    .max(200, "A tournament cannot have more than 200 matches."),
   playerNames: z
     .array(
       z
         .string()
         .trim()
-        .min(1, "Chaque joueur doit avoir un nom.")
-        .max(40, "Le nom d'un joueur est trop long."),
+        .min(1, "Every player must have a name.")
+        .max(40, "A player's name is too long."),
     )
-    .min(2, "Un tournoi compte au moins deux joueurs.")
-    .max(8, "Un tournoi compte au plus huit joueurs."),
+    .min(2, "A tournament needs at least two players.")
+    .max(8, "A tournament can have at most eight players."),
 });
 
 const settingsSchema = z.record(z.string().max(60), z.string().max(120));
 
-const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "La date est invalide.");
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "The date is invalid.");
 
 const matchInputSchema = z.object({
   tournamentId: z.string().uuid(),
@@ -52,7 +52,7 @@ type SupabaseContext = {
 async function getContext(): Promise<SupabaseContext | { error: string }> {
   const supabase = await createClient();
   if (!supabase) {
-    return { error: "Supabase n'est pas configuré sur cette installation." };
+    return { error: "Supabase is not configured on this installation." };
   }
 
   const {
@@ -60,7 +60,7 @@ async function getContext(): Promise<SupabaseContext | { error: string }> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Vous devez être connecté pour gérer un tournoi." };
+    return { error: "You must be signed in to manage a tournament." };
   }
 
   return { supabase, userId: user.id };
@@ -83,7 +83,7 @@ function revalidateTournament(tournamentId: string) {
   revalidatePath("/");
 }
 
-/** Crée un tournoi et ses joueurs (fonction SQL transactionnelle). */
+/** Creates a tournament and its players (transactional SQL function). */
 export async function createTournament(input: {
   name: string;
   targetGames: number;
@@ -96,7 +96,7 @@ export async function createTournament(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Le tournoi est invalide.",
+      error: parsed.error.issues[0]?.message ?? "The tournament is invalid.",
     };
   }
 
@@ -107,8 +107,8 @@ export async function createTournament(input: {
   });
 
   if (error || !data) {
-    console.error("[MeepleTable] createTournament :", error?.message);
-    return { ok: false, error: "Impossible de créer le tournoi. Réessayez." };
+    console.error("[MeepleTable] createTournament:", error?.message);
+    return { ok: false, error: "Could not create the tournament. Please try again." };
   }
 
   revalidatePath("/tournaments");
@@ -117,8 +117,8 @@ export async function createTournament(input: {
 }
 
 /**
- * Crée un match. Sans vainqueur, le match reste « en cours » ;
- * avec un vainqueur, il est enregistré comme terminé (rattrapage).
+ * Creates a match. Without a winner it stays "in progress"; with a winner it
+ * is saved as finished (catching up on past matches).
  */
 export async function createMatch(input: {
   tournamentId: string;
@@ -133,7 +133,7 @@ export async function createMatch(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Le match est invalide.",
+      error: parsed.error.issues[0]?.message ?? "The match is invalid.",
     };
   }
 
@@ -144,11 +144,11 @@ export async function createMatch(input: {
     .maybeSingle();
 
   if (itemError || !item) {
-    return { ok: false, error: "Ce jeu n'est pas dans votre collection." };
+    return { ok: false, error: "This game is not in your collection." };
   }
 
   const gameName =
-    item.custom_name ?? (item.games as { name: string } | null)?.name ?? "Jeu sans nom";
+    item.custom_name ?? (item.games as { name: string } | null)?.name ?? "Unnamed game";
 
   const { data, error } = await context.supabase
     .from("matches")
@@ -166,15 +166,15 @@ export async function createMatch(input: {
     .single();
 
   if (error || !data) {
-    console.error("[MeepleTable] createMatch :", error?.message);
-    return { ok: false, error: "Impossible de lancer ce match." };
+    console.error("[MeepleTable] createMatch:", error?.message);
+    return { ok: false, error: "Could not start this match." };
   }
 
   revalidateTournament(parsed.data.tournamentId);
   return { ok: true, id: data.id };
 }
 
-/** Clôt un match en désignant le vainqueur (null = égalité). */
+/** Ends a match by naming the winner (null = draw). */
 export async function finishMatch(
   matchId: string,
   winnerPlayerId: string | null,
@@ -183,7 +183,7 @@ export async function finishMatch(
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsedId = matchIdSchema.safeParse(matchId);
-  if (!parsedId.success) return { ok: false, error: "Match introuvable." };
+  if (!parsedId.success) return { ok: false, error: "Match not found." };
 
   const { data: match, error: matchError } = await context.supabase
     .from("matches")
@@ -191,7 +191,7 @@ export async function finishMatch(
     .eq("id", parsedId.data)
     .maybeSingle();
 
-  if (matchError || !match) return { ok: false, error: "Match introuvable." };
+  if (matchError || !match) return { ok: false, error: "Match not found." };
 
   if (winnerPlayerId !== null) {
     const { data: player } = await context.supabase
@@ -202,7 +202,7 @@ export async function finishMatch(
       .maybeSingle();
 
     if (!player) {
-      return { ok: false, error: "Ce joueur ne participe pas à ce tournoi." };
+      return { ok: false, error: "This player is not taking part in this tournament." };
     }
   }
 
@@ -212,15 +212,15 @@ export async function finishMatch(
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] finishMatch :", error.message);
-    return { ok: false, error: "Impossible d'enregistrer le résultat." };
+    console.error("[MeepleTable] finishMatch:", error.message);
+    return { ok: false, error: "Could not save the result." };
   }
 
   revalidateTournament(match.tournament_id);
   return { ok: true };
 }
 
-/** Corrige un match : jeu, date, réglages, vainqueur, état. */
+/** Corrects a match: date, settings, winner, status. */
 export async function updateMatch(
   matchId: string,
   patch: {
@@ -244,7 +244,7 @@ export async function updateMatch(
     .safeParse(patch);
 
   if (!parsedId.success || !parsedPatch.success) {
-    return { ok: false, error: "Les modifications sont invalides." };
+    return { ok: false, error: "The changes are invalid." };
   }
 
   const { data: match, error: matchError } = await context.supabase
@@ -253,7 +253,7 @@ export async function updateMatch(
     .eq("id", parsedId.data)
     .maybeSingle();
 
-  if (matchError || !match) return { ok: false, error: "Match introuvable." };
+  if (matchError || !match) return { ok: false, error: "Match not found." };
 
   if (parsedPatch.data.winnerPlayerId) {
     const { data: player } = await context.supabase
@@ -264,7 +264,7 @@ export async function updateMatch(
       .maybeSingle();
 
     if (!player) {
-      return { ok: false, error: "Ce joueur ne participe pas à ce tournoi." };
+      return { ok: false, error: "This player is not taking part in this tournament." };
     }
   }
 
@@ -290,21 +290,21 @@ export async function updateMatch(
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] updateMatch :", error.message);
-    return { ok: false, error: "Impossible de corriger ce match." };
+    console.error("[MeepleTable] updateMatch:", error.message);
+    return { ok: false, error: "Could not update this match." };
   }
 
   revalidateTournament(match.tournament_id);
   return { ok: true };
 }
 
-/** Supprime un match (correction d'erreur). */
+/** Deletes a match (fixing a mistake). */
 export async function deleteMatch(matchId: string): Promise<TournamentActionResult> {
   const context = await getContext();
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsedId = matchIdSchema.safeParse(matchId);
-  if (!parsedId.success) return { ok: false, error: "Match introuvable." };
+  if (!parsedId.success) return { ok: false, error: "Match not found." };
 
   const { data: match, error: matchError } = await context.supabase
     .from("matches")
@@ -312,7 +312,7 @@ export async function deleteMatch(matchId: string): Promise<TournamentActionResu
     .eq("id", parsedId.data)
     .maybeSingle();
 
-  if (matchError || !match) return { ok: false, error: "Match introuvable." };
+  if (matchError || !match) return { ok: false, error: "Match not found." };
 
   const { error } = await context.supabase
     .from("matches")
@@ -320,15 +320,15 @@ export async function deleteMatch(matchId: string): Promise<TournamentActionResu
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] deleteMatch :", error.message);
-    return { ok: false, error: "Impossible de supprimer ce match." };
+    console.error("[MeepleTable] deleteMatch:", error.message);
+    return { ok: false, error: "Could not delete this match." };
   }
 
   revalidateTournament(match.tournament_id);
   return { ok: true };
 }
 
-/** Clôture le tournoi : lecture seule, vainqueur figé. */
+/** Closes the tournament: read-only, winner locked in. */
 export async function closeTournament(
   tournamentId: string,
 ): Promise<TournamentActionResult> {
@@ -336,7 +336,7 @@ export async function closeTournament(
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsed = matchIdSchema.safeParse(tournamentId);
-  if (!parsed.success) return { ok: false, error: "Tournoi introuvable." };
+  if (!parsed.success) return { ok: false, error: "Tournament not found." };
 
   const { error } = await context.supabase
     .from("tournaments")
@@ -344,8 +344,8 @@ export async function closeTournament(
     .eq("id", parsed.data);
 
   if (error) {
-    console.error("[MeepleTable] closeTournament :", error.message);
-    return { ok: false, error: "Impossible de clôturer le tournoi." };
+    console.error("[MeepleTable] closeTournament:", error.message);
+    return { ok: false, error: "Could not close the tournament." };
   }
 
   revalidateTournament(parsed.data);
@@ -353,15 +353,14 @@ export async function closeTournament(
 }
 
 /**
- * Supprime définitivement un tournoi.
+ * Permanently deletes a tournament.
  *
- * Les joueurs et les matchs disparaissent avec lui via les contraintes
- * `on delete cascade` du schéma ; la collection de l'utilisateur n'est pas
- * reliée aux tournois et n'est donc jamais touchée.
+ * Players and matches disappear with it through the schema's `on delete
+ * cascade` constraints; the user's collection is not linked to tournaments
+ * and is therefore never touched.
  *
- * Le filtre `owner_id` est redondant avec la RLS : il est là pour qu'une
- * régression de politique ne se transforme pas silencieusement en suppression
- * du tournoi d'un autre utilisateur.
+ * The `owner_id` filter is redundant with RLS: it is there so a policy
+ * regression cannot silently turn into deleting another user's tournament.
  */
 export async function deleteTournament(
   tournamentId: string,
@@ -370,7 +369,7 @@ export async function deleteTournament(
   if (isContextError(context)) return { ok: false, error: context.error };
 
   const parsedId = matchIdSchema.safeParse(tournamentId);
-  if (!parsedId.success) return { ok: false, error: "Tournoi introuvable." };
+  if (!parsedId.success) return { ok: false, error: "Tournament not found." };
 
   const { data, error } = await context.supabase
     .from("tournaments")
@@ -380,12 +379,12 @@ export async function deleteTournament(
     .select("id");
 
   if (error) {
-    console.error("[MeepleTable] deleteTournament :", error.message);
-    return { ok: false, error: "Impossible de supprimer ce tournoi." };
+    console.error("[MeepleTable] deleteTournament:", error.message);
+    return { ok: false, error: "Could not delete this tournament." };
   }
 
   if (!data || data.length === 0) {
-    return { ok: false, error: "Tournoi introuvable." };
+    return { ok: false, error: "Tournament not found." };
   }
 
   revalidatePath("/tournaments");
@@ -393,7 +392,7 @@ export async function deleteTournament(
   return { ok: true };
 }
 
-/** Prolonge un tournoi en augmentant le nombre de parties cible. */
+/** Extends a tournament by increasing the target number of matches. */
 export async function extendTournament(
   tournamentId: string,
   targetGames: number,
@@ -405,7 +404,7 @@ export async function extendTournament(
   const parsedTarget = z.number().int().min(1).max(200).safeParse(targetGames);
 
   if (!parsedId.success || !parsedTarget.success) {
-    return { ok: false, error: "Le nombre de parties est invalide." };
+    return { ok: false, error: "The number of matches is invalid." };
   }
 
   const { error } = await context.supabase
@@ -414,8 +413,8 @@ export async function extendTournament(
     .eq("id", parsedId.data);
 
   if (error) {
-    console.error("[MeepleTable] extendTournament :", error.message);
-    return { ok: false, error: "Impossible de prolonger le tournoi." };
+    console.error("[MeepleTable] extendTournament:", error.message);
+    return { ok: false, error: "Could not extend the tournament." };
   }
 
   revalidateTournament(parsedId.data);

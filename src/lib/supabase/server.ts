@@ -4,8 +4,8 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicConfig } from "@/lib/env";
 
 /**
- * Client Supabase côté serveur (Server Components, Server Actions, Route Handlers).
- * Retourne `null` tant que Supabase n'est pas configuré.
+ * Server-side Supabase client (Server Components, Server Actions, Route Handlers).
+ * Returns `null` while Supabase is not configured.
  */
 export async function createClient() {
   const config = getSupabasePublicConfig();
@@ -27,7 +27,7 @@ export async function createClient() {
               cookieStore.set(name, value, options);
             });
           } catch {
-            // Appelé depuis un Server Component : le middleware rafraîchit déjà la session.
+            // Called from a Server Component: the middleware already refreshes the session.
           }
         },
       },
@@ -36,7 +36,7 @@ export async function createClient() {
 }
 
 /**
- * Utilisateur connecté (vérifié auprès de Supabase), ou `null`.
+ * Signed-in user (verified with Supabase), or `null`.
  */
 export async function getCurrentUser() {
   const supabase = await createClient();
@@ -58,7 +58,7 @@ export type CurrentProfile = {
 };
 
 /**
- * Profil de l'utilisateur connecté (nom affiché inclus), ou `null`.
+ * Signed-in user profile (including display name), or `null`.
  */
 export async function getCurrentProfile(): Promise<CurrentProfile | null> {
   const supabase = await createClient();
@@ -79,6 +79,6 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
   return {
     id: user.id,
     email: user.email ?? null,
-    displayName: profile?.display_name ?? user.email?.split("@")[0] ?? "Joueur",
+    displayName: profile?.display_name ?? user.email?.split("@")[0] ?? "Player",
   };
 }
