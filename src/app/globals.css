@@ -62,7 +62,11 @@
   --secondary-foreground: var(--ink);
   --muted: var(--paper-shade);
   --muted-foreground: var(--ink-soft);
-  --accent: var(--paper-shade);
+  /* --accent is the hover/active surface for menus, selects and tabs.
+     It was --paper-shade (#E9DCC0), only ~1.1:1 against --paper (#F2E9D3),
+     which made every hover state imperceptible. This mix is ~1.5:1 against
+     paper — a clearly visible change that still keeps --ink text at 11.4:1. */
+  --accent: color-mix(in srgb, var(--ink) 10%, var(--paper));
   --accent-foreground: var(--ink);
   --destructive: #a3392b;
   --destructive-foreground: #fdf6e8;

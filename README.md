@@ -122,6 +122,40 @@ Dans **Authentication → Providers → Email** :
   - Site URL : `http://localhost:3000` en local, puis l'URL Vercel en production.
   - Redirect URLs : `http://localhost:3000/auth/callback` (et l'équivalent en production).
 
+### 3.5 Activer la connexion Google (facultatif)
+
+La connexion Google demande **trois réglages cohérents entre eux**, répartis sur deux
+consoles. Si un seul manque, le bouton « Continuer avec Google » échoue — c'est la panne
+la plus courante, et elle ne vient pas du code.
+
+1. **Google Cloud Console** → _APIs & Services_ → _Credentials_ → OAuth 2.0 Client ID
+   (type « Web application ») :
+   - _Authorised redirect URIs_ doit contenir **exactement** :
+     `https://<ref-projet>.supabase.co/auth/v1/callback`
+   - C'est l'URL de **Supabase**, pas celle de votre site. Si elle est absente, Google
+     refuse avant même d'afficher l'écran de consentement (`redirect_uri_mismatch`).
+2. **Supabase** → _Authentication_ → _Providers_ → _Google_ :
+   - Activez le fournisseur et collez le **Client ID** et le **Client Secret** obtenus
+     à l'étape 1. Un fournisseur désactivé produit une erreur dès le clic, sans quitter
+     le site.
+3. **Supabase** → _Authentication_ → _URL Configuration_ → _Redirect URLs_ :
+   - Ajoutez `https://<votre-domaine>/auth/callback` **et**
+     `http://localhost:3000/auth/callback`.
+   - Si l'URL de retour n'est pas dans cette liste, Supabase l'ignore sans rien signaler
+     et renvoie vers le Site URL : l'utilisateur retombe sur l'accueil, déconnecté, sans
+     message d'erreur.
+
+> **Déploiements de preview Vercel.** Chaque preview a un nom d'hôte unique qui ne peut
+> pas figurer dans la liste blanche. L'application utilise donc `NEXT_PUBLIC_SITE_URL`
+> comme origine de retour en production : renseignez-la dans les variables
+> d'environnement Vercel avec l'URL de production. Conséquence assumée : la connexion
+> Google ne fonctionne que sur le domaine de production, le lien magique fonctionne
+> partout.
+
+En cas d'échec, l'écran de connexion affiche désormais le **détail technique** renvoyé
+par Google ou Supabase sous le message d'erreur : c'est lui qui permet de distinguer les
+trois cas ci-dessus.
+
 ---
 
 ## 4. BoardGameGeek (facultatif au début)

@@ -23,10 +23,29 @@ function safeNextPath(value: string | undefined | null): string {
   return value;
 }
 
+/**
+ * Origine utilisée pour construire l'URL de retour d'authentification.
+ *
+ * Cette origine doit figurer dans Supabase → Authentication → URL Configuration
+ * → Redirect URLs, sinon Supabase ignore `redirectTo` et renvoie l'utilisateur
+ * vers le Site URL par défaut, sans code d'échange : la connexion échoue
+ * silencieusement.
+ *
+ * En production on privilégie donc `NEXT_PUBLIC_SITE_URL`, une origine stable et
+ * déclarable une fois pour toutes. Se fier à l'en-tête `x-forwarded-host` donnait
+ * une origine différente à chaque déploiement de preview Vercel, qui ne peut par
+ * construction jamais être dans la liste blanche.
+ */
 async function getOrigin(): Promise<string> {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+  if (process.env.NODE_ENV === "production" && configured) {
+    return configured.replace(/\/+$/, "");
+  }
+
   const headerStore = await headers();
   const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
-  if (!host) return getSiteUrl();
+  if (!host) return getSiteUrl().replace(/\/+$/, "");
   const proto =
     headerStore.get("x-forwarded-proto") ??
     (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
@@ -111,8 +130,19 @@ export async function signInWithGoogle(next?: string) {
   });
 
   if (error || !data.url) {
-    console.error("[MeepleTable] signInWithOAuth :", error?.message);
-    redirect("/login?erreur=google");
+    // Le détail est remonté jusqu'à l'écran de connexion : sans lui, un
+    // fournisseur Google désactivé et une URL de retour non autorisée
+    // produisent exactement le même message générique, et le diagnostic est
+    // impossible sans accès aux logs du serveur.
+    console.error(
+      "[MeepleTable] signInWithOAuth :",
+      error?.message,
+      "| redirectTo =",
+      redirectTo,
+    );
+
+    const detail = error?.message ?? "aucune URL d'autorisation renvoyée";
+    redirect(`/login?erreur=google&detail=${encodeURIComponent(detail.slice(0, 200))}`);
   }
 
   redirect(data.url);

@@ -15,6 +15,8 @@ const errorMessages: Record<string, string> = {
   "lien-invalide":
     "Ce lien de connexion n'est plus valide. Demandez-en un nouveau ci-dessous.",
   google: "La connexion Google n'a pas abouti. Vous pouvez essayer par e-mail.",
+  "retour-incomplet":
+    "L'authentification s'est terminée sans jeton de connexion. L'URL de retour n'est probablement pas autorisée dans la configuration Supabase.",
   configuration:
     "La connexion n'est pas encore configurée sur cette installation (variables Supabase manquantes).",
 };
@@ -28,7 +30,7 @@ function safeNextPath(value: string | undefined): string {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; erreur?: string }>;
+  searchParams: Promise<{ next?: string; erreur?: string; detail?: string }>;
 }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
@@ -56,12 +58,20 @@ export default async function LoginPage({
         {configured ? (
           <>
             {errorMessage ? (
-              <p
+              <div
                 role="alert"
                 className="border-destructive/30 bg-destructive/5 text-destructive mb-5 rounded-sm border px-3 py-2 text-sm"
               >
-                {errorMessage}
-              </p>
+                <p>{errorMessage}</p>
+                {/* Détail technique renvoyé par Supabase ou Google. Volontairement
+                    visible : c'est ce qui distingue un fournisseur désactivé
+                    d'une URL de retour non autorisée. */}
+                {params.detail ? (
+                  <p className="mt-1.5 font-mono text-[0.7rem] leading-snug break-words opacity-80">
+                    {params.detail.slice(0, 200)}
+                  </p>
+                ) : null}
+              </div>
             ) : null}
             <LoginForm next={next === "/" ? undefined : next} />
           </>
