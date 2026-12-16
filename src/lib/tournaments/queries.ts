@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { GameDuration } from "@/lib/collection/types";
 import type {
   CollectionGameForMatch,
   TournamentDetail,
@@ -47,12 +46,14 @@ type CollectionRow = {
   id: string;
   bgg_id: number | null;
   custom_name: string | null;
-  duration: GameDuration | null;
   games: {
     name: string;
     type: string | null;
     image_url: string | null;
     thumbnail_url: string | null;
+    weight: number | null;
+    min_age: number | null;
+    playing_time: number | null;
   } | null;
   game_options?: {
     label: string;
@@ -179,7 +180,7 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
   const { data, error } = await supabase
     .from("collection_items")
     .select(
-      "id, bgg_id, custom_name, duration, games(name, type, image_url, thumbnail_url), game_options(label, kind, choices, position)",
+      "id, bgg_id, custom_name, games(name, type, image_url, thumbnail_url, weight, min_age, playing_time), game_options(label, kind, choices, position)",
     )
     .order("created_at", { ascending: false });
 
@@ -223,8 +224,16 @@ export async function listCollectionGamesForMatch(): Promise<CollectionGameForMa
       id: row.id,
       name: row.custom_name ?? row.games?.name ?? "Jeu sans nom",
       imageUrl: row.games?.image_url ?? row.games?.thumbnail_url ?? null,
-      duration: row.duration,
       bggId: row.bgg_id,
+      weight:
+        row.games?.weight === null || row.games?.weight === undefined
+          ? null
+          : Number(row.games.weight),
+      minAge: row.games?.min_age ?? null,
+      playingTime: row.games?.playing_time ?? null,
+      // Les extensions sont déjà exclues de `baseRows` ; le drapeau reste
+      // exposé pour que `isDrawable` soit vrai par construction.
+      isExpansion: false,
       options: [...userOptions, ...expansionOptions],
     };
   });

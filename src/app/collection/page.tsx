@@ -5,11 +5,15 @@ import { CollectionCard } from "@/components/collection/collection-card";
 import { PaperCard } from "@/components/design/paper-card";
 import { listCollectionItems } from "@/lib/collection/queries";
 import {
-  DURATION_LABELS,
-  GAME_DURATIONS,
-  type CollectionItemSummary,
-  type GameDuration,
-} from "@/lib/collection/types";
+  FILTER_LABELS,
+  hasActiveFilters,
+  matchesFilters,
+  parseFilters,
+  serializeFilters,
+  type FilterKey,
+  type GameFilters,
+} from "@/lib/collection/filters";
+import type { CollectionItemSummary } from "@/lib/collection/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -25,20 +29,48 @@ const SORT_LABELS: Record<SortKey, string> = {
   rating: "Meilleure note",
 };
 
-function parseDuration(value: string | undefined): GameDuration | null {
-  return GAME_DURATIONS.includes(value as GameDuration) ? (value as GameDuration) : null;
-}
+/**
+ * Tranches proposées pour chaque critère. Des fourchettes nommées plutôt que
+ * des curseurs : on filtre à table, sur téléphone, d'une main.
+ */
+const FILTER_STEPS: Record<FilterKey, { label: string; min: number; max: number }[]> = {
+  weight: [
+    { label: "Léger", min: 1, max: 2 },
+    { label: "Moyen", min: 2, max: 3 },
+    { label: "Exigeant", min: 3, max: 5 },
+  ],
+  minAge: [
+    { label: "8 et +", min: 4, max: 8 },
+    { label: "10 et +", min: 9, max: 12 },
+    { label: "13 et +", min: 13, max: 18 },
+  ],
+  playingTime: [
+    { label: "< 30 min", min: 5, max: 30 },
+    { label: "30–60 min", min: 31, max: 60 },
+    { label: "> 60 min", min: 61, max: 240 },
+  ],
+};
 
 function parseSort(value: string | undefined): SortKey {
   return value === "name" || value === "rating" ? value : "recent";
 }
 
-function buildHref(duration: GameDuration | null, sort: SortKey): string {
-  const params = new URLSearchParams();
-  if (duration) params.set("duree", duration);
+function buildHref(filters: GameFilters, sort: SortKey): string {
+  const params = serializeFilters(filters);
   if (sort !== "recent") params.set("tri", sort);
   const query = params.toString();
   return query ? `/collection?${query}` : "/collection";
+}
+
+/** Active ou désactive une tranche : recliquer sur la tranche active l'enlève. */
+function toggleStep(
+  filters: GameFilters,
+  key: FilterKey,
+  step: { min: number; max: number },
+): GameFilters {
+  const current = filters[key];
+  const active = current?.min === step.min && current?.max === step.max;
+  return { ...filters, [key]: active ? undefined : { min: step.min, max: step.max } };
 }
 
 function sortItems(
@@ -65,11 +97,11 @@ function sortItems(
 export default async function CollectionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ duree?: string; tri?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const duration = parseDuration(params.duree);
-  const sort = parseSort(params.tri);
+  const filters = parseFilters(params);
+  const sort = parseSort(typeof params.tri === "string" ? params.tri : undefined);
 
   const items = await listCollectionItems();
 
@@ -79,9 +111,7 @@ export default async function CollectionPage({
   const baseGames = items.filter((item) => !item.isExpansion);
   const expansions = items.filter((item) => item.isExpansion);
 
-  const filtered = duration
-    ? baseGames.filter((item) => item.duration === duration)
-    : baseGames;
+  const filtered = baseGames.filter((item) => matchesFilters(item, filters));
   const visible = sortItems(filtered, sort);
   const visibleExpansions = sortItems(expansions, sort);
 
@@ -119,25 +149,35 @@ export default async function CollectionPage({
             <div className="flex flex-wrap items-center gap-2">
               <span className="label-mono text-paper/50 mr-1 inline-flex items-center gap-1.5 text-[0.6rem]">
                 <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-                Durée
+                Filtres
               </span>
               <a
-                href={buildHref(null, sort)}
-                className={cn("pill", duration === null && "pill-active")}
-                aria-current={duration === null ? "true" : undefined}
+                href={buildHref(
+                  { includeMissingMetadata: filters.includeMissingMetadata },
+                  sort,
+                )}
+                className={cn("pill", !hasActiveFilters(filters) && "pill-active")}
+                aria-current={!hasActiveFilters(filters) ? "true" : undefined}
               >
-                Toutes
+                Tous
               </a>
-              {GAME_DURATIONS.map((value) => (
-                <a
-                  key={value}
-                  href={buildHref(value, sort)}
-                  className={cn("pill", duration === value && "pill-active")}
-                  aria-current={duration === value ? "true" : undefined}
-                >
-                  {DURATION_LABELS[value]}
-                </a>
-              ))}
+              {(Object.keys(FILTER_STEPS) as FilterKey[]).map((key) =>
+                FILTER_STEPS[key].map((step) => {
+                  const current = filters[key];
+                  const active = current?.min === step.min && current?.max === step.max;
+                  return (
+                    <a
+                      key={`${key}-${step.label}`}
+                      href={buildHref(toggleStep(filters, key, step), sort)}
+                      className={cn("pill", active && "pill-active")}
+                      aria-current={active ? "true" : undefined}
+                      title={`${FILTER_LABELS[key]} — ${step.label}`}
+                    >
+                      {step.label}
+                    </a>
+                  );
+                }),
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -145,7 +185,7 @@ export default async function CollectionPage({
               {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
                 <a
                   key={key}
-                  href={buildHref(duration, key)}
+                  href={buildHref(filters, key)}
                   className={cn("pill", sort === key && "pill-active")}
                   aria-current={sort === key ? "true" : undefined}
                 >
@@ -164,10 +204,10 @@ export default async function CollectionPage({
           ) : (
             <div className="border-felt-line mt-8 rounded-sm border border-dashed px-6 py-12 text-center">
               <p className="font-display text-paper text-lg">
-                Aucun jeu pour ce filtre de durée.
+                Aucun jeu ne correspond à ces filtres.
               </p>
               <a
-                href={buildHref(null, sort)}
+                href={buildHref({ includeMissingMetadata: true }, sort)}
                 className="label-mono text-brass-light mt-3 inline-block underline-offset-4 hover:underline"
               >
                 Voir tous les jeux

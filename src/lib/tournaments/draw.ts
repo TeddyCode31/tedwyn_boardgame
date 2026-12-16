@@ -1,4 +1,4 @@
-import type { GameDuration } from "@/lib/collection/types";
+import { drawablePool, NO_FILTERS, type GameFilters } from "@/lib/collection/filters";
 import type { CollectionGameForMatch } from "@/lib/tournaments/types";
 
 export type RandomSource = () => number;
@@ -13,14 +13,19 @@ export function pickOne<T>(
   return items[index] ?? null;
 }
 
-/** Tire un jeu au sort, éventuellement filtré par durée. */
+/**
+ * Tire un jeu au sort parmi ceux qui satisfont les critères actifs.
+ *
+ * Le pool est calculé par `drawablePool`, le même prédicat que la grille de
+ * collection : il est donc impossible que le tirage propose un jeu que les
+ * filtres viennent d'exclure. Les extensions en sont écartées d'office.
+ */
 export function drawGame(
   games: readonly CollectionGameForMatch[],
-  duration: GameDuration | null = null,
+  filters: GameFilters = NO_FILTERS,
   random: RandomSource = Math.random,
 ): CollectionGameForMatch | null {
-  const pool = duration ? games.filter((game) => game.duration === duration) : games;
-  return pickOne(pool, random);
+  return pickOne(drawablePool(games, filters), random);
 }
 
 export type DrawableOption = {

@@ -119,24 +119,33 @@ const games: CollectionGameForMatch[] = [
     id: "g1",
     name: "Sea Salt and Pepper",
     imageUrl: null,
-    duration: "fast",
     bggId: 10,
+    weight: 1.2,
+    minAge: 8,
+    playingTime: 20,
+    isExpansion: false,
     options: [],
   },
   {
     id: "g2",
     name: "Harmonies",
     imageUrl: null,
-    duration: "mid",
     bggId: 11,
+    weight: 2.4,
+    minAge: 10,
+    playingTime: 45,
+    isExpansion: false,
     options: [],
   },
   {
     id: "g3",
     name: "Everdell",
     imageUrl: null,
-    duration: "big",
     bggId: 12,
+    weight: 3.8,
+    minAge: 13,
+    playingTime: 90,
+    isExpansion: false,
     options: [],
   },
 ];
@@ -144,21 +153,43 @@ const games: CollectionGameForMatch[] = [
 describe("pickOne / drawGame", () => {
   it("retourne null sur une liste vide", () => {
     expect(pickOne([])).toBeNull();
-    expect(drawGame([], null)).toBeNull();
+    expect(drawGame([])).toBeNull();
   });
 
-  it("respecte le filtre de durée", () => {
-    expect(drawGame(games, "mid", () => 0)?.name).toBe("Harmonies");
-    expect(drawGame(games, "big", () => 0.99)?.name).toBe("Everdell");
+  it("respecte les critères actifs", () => {
+    const midWeight = { includeMissingMetadata: true, weight: { min: 2, max: 3 } };
+    expect(drawGame(games, midWeight, () => 0)?.name).toBe("Harmonies");
+
+    const longGames = { includeMissingMetadata: true, playingTime: { min: 61, max: 240 } };
+    expect(drawGame(games, longGames, () => 0.99)?.name).toBe("Everdell");
+  });
+
+  it("combine les critères avec un ET", () => {
+    // Harmonies satisfait la complexité mais pas la durée : plus rien ne sort.
+    const impossible = {
+      includeMissingMetadata: true,
+      weight: { min: 2, max: 3 },
+      playingTime: { min: 61, max: 240 },
+    };
+    expect(drawGame(games, impossible, () => 0)).toBeNull();
   });
 
   it("reste dans les bornes même avec random() = 1", () => {
     expect(pickOne(["a", "b", "c"], () => 1)).toBe("c");
   });
 
-  it("retourne null si le filtre ne correspond à aucun jeu", () => {
-    expect(drawGame(games, "fast", () => 0)?.name).toBe("Sea Salt and Pepper");
-    expect(drawGame([{ ...games[0], duration: "big" }], "fast", () => 0)).toBeNull();
+  it("ne tire jamais une extension", () => {
+    const onlyExpansion = [{ ...games[0], isExpansion: true }];
+    expect(drawGame(onlyExpansion, undefined, () => 0)).toBeNull();
+  });
+
+  it("garde les jeux sans métadonnée sauf demande contraire", () => {
+    const unknown = [{ ...games[0], weight: null }];
+    const filters = { includeMissingMetadata: true, weight: { min: 3, max: 5 } };
+    expect(drawGame(unknown, filters, () => 0)?.name).toBe("Sea Salt and Pepper");
+
+    const strict = { ...filters, includeMissingMetadata: false };
+    expect(drawGame(unknown, strict, () => 0)).toBeNull();
   });
 });
 

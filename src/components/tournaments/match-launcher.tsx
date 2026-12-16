@@ -14,14 +14,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  DURATION_LABELS,
-  GAME_DURATIONS,
-  type GameDuration,
-} from "@/lib/collection/types";
+  matchesFilters,
+  type FilterKey,
+  type GameFilters,
+} from "@/lib/collection/filters";
 import { drawGame, drawSettings } from "@/lib/tournaments/draw";
 import { playerColorVar } from "@/lib/tournaments/player-colors";
 import type { CollectionGameForMatch } from "@/lib/tournaments/types";
 import { cn } from "@/lib/utils";
+
+/** Mêmes tranches que la grille de collection. */
+const STEPS: { key: FilterKey; label: string; min: number; max: number }[] = [
+  { key: "weight", label: "Léger", min: 1, max: 2 },
+  { key: "weight", label: "Exigeant", min: 3, max: 5 },
+  { key: "playingTime", label: "< 30 min", min: 5, max: 30 },
+  { key: "playingTime", label: "30–60 min", min: 31, max: 60 },
+  { key: "playingTime", label: "> 60 min", min: 61, max: 240 },
+];
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
@@ -36,20 +45,26 @@ export function MatchLauncher({
   games: CollectionGameForMatch[];
   disabled?: boolean;
 }) {
-  const [duration, setDuration] = useState<GameDuration | "all">("all");
+  const [filters, setFilters] = useState<GameFilters>({
+    includeMissingMetadata: true,
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [playedAt, setPlayedAt] = useState(todayISO());
   const [pending, setPending] = useState(false);
   const router = useRouter();
 
+  // Même prédicat que la grille de collection : le tirage au sort ne peut pas
+  // proposer un jeu que les filtres viennent d'écarter.
   const filtered = useMemo(
-    () =>
-      duration === "all" ? games : games.filter((game) => game.duration === duration),
-    [games, duration],
+    () => games.filter((game) => matchesFilters(game, filters)),
+    [games, filters],
   );
 
   const selected = games.find((game) => game.id === selectedId) ?? null;
+  const activeCount = [filters.weight, filters.minAge, filters.playingTime].filter(
+    Boolean,
+  ).length;
 
   function applyGame(game: CollectionGameForMatch) {
     setSelectedId(game.id);
@@ -57,9 +72,9 @@ export function MatchLauncher({
   }
 
   function handleDraw() {
-    const game = drawGame(filtered);
+    const game = drawGame(games, filters);
     if (!game) {
-      toast.error("Aucun jeu ne correspond à ce filtre de durée.");
+      toast.error("Aucun jeu ne correspond à ces filtres.");
       return;
     }
     applyGame(game);
@@ -105,26 +120,35 @@ export function MatchLauncher({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="label-mono text-ink-faint mr-1 text-[0.6rem]">Durée</span>
+        <span className="label-mono text-ink-faint mr-1 text-[0.6rem]">Filtres</span>
         <button
           type="button"
-          className={cn("pill", duration === "all" && "pill-active")}
-          onClick={() => setDuration("all")}
-          aria-pressed={duration === "all"}
+          className={cn("pill", !activeCount && "pill-active")}
+          onClick={() => setFilters({ includeMissingMetadata: true })}
+          aria-pressed={!activeCount}
         >
-          Toutes
+          Tous
         </button>
-        {GAME_DURATIONS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={cn("pill", duration === value && "pill-active")}
-            onClick={() => setDuration(value)}
-            aria-pressed={duration === value}
-          >
-            {DURATION_LABELS[value]}
-          </button>
-        ))}
+        {STEPS.map(({ key, label, min, max }) => {
+          const current = filters[key];
+          const active = current?.min === min && current?.max === max;
+          return (
+            <button
+              key={`${key}-${label}`}
+              type="button"
+              className={cn("pill", active && "pill-active")}
+              onClick={() =>
+                setFilters((previous) => ({
+                  ...previous,
+                  [key]: active ? undefined : { min, max },
+                }))
+              }
+              aria-pressed={active}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -154,7 +178,6 @@ export function MatchLauncher({
                 filtered.map((game) => (
                   <SelectItem key={game.id} value={game.id}>
                     {game.name}
-                    {game.duration ? ` — ${DURATION_LABELS[game.duration]}` : ""}
                   </SelectItem>
                 ))
               )}

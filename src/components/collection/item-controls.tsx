@@ -23,59 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  DURATION_DESCRIPTIONS,
-  DURATION_LABELS,
-  GAME_DURATIONS,
-  type GameDuration,
-} from "@/lib/collection/types";
-
-export function DurationSelect({
-  itemId,
-  value,
-}: {
-  itemId: string;
-  value: GameDuration | null;
-}) {
-  const [pending, setPending] = useState(false);
-  const router = useRouter();
-
-  async function handleChange(next: string) {
-    setPending(true);
-    const duration = next === "none" ? null : (next as GameDuration);
-    const result = await updateCollectionItem(itemId, { duration });
-    setPending(false);
-
-    if (result.ok) {
-      toast.success("Durée enregistrée.");
-      router.refresh();
-    } else {
-      toast.error(result.error);
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <Select value={value ?? "none"} onValueChange={handleChange} disabled={pending}>
-        <SelectTrigger className="bg-paper h-9 w-full min-w-40 sm:w-56">
-          <SelectValue placeholder="Durée non précisée" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="none">Non précisée</SelectItem>
-          {GAME_DURATIONS.map((duration) => (
-            <SelectItem key={duration} value={duration}>
-              {DURATION_LABELS[duration]} — {DURATION_DESCRIPTIONS[duration]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {pending ? (
-        <Loader2 className="text-ink-faint size-4 animate-spin" aria-hidden="true" />
-      ) : null}
-    </div>
-  );
-}
-
 export function NotesEditor({ itemId, notes }: { itemId: string; notes: string | null }) {
   const [value, setValue] = useState(notes ?? "");
   const [pending, setPending] = useState(false);

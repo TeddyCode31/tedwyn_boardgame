@@ -8,12 +8,10 @@ import { ArrowLeft, CalendarDays, Clock, Library, Star, Users } from "lucide-rea
 import { PaperCard } from "@/components/design/paper-card";
 import {
   DeleteItemButton,
-  DurationSelect,
   NotesEditor,
 } from "@/components/collection/item-controls";
 import { OptionsManager } from "@/components/collection/options-manager";
 import { getCollectionItem } from "@/lib/collection/queries";
-import { DURATION_LABELS } from "@/lib/collection/types";
 import { formatDateFR } from "@/lib/format";
 
 const getItem = cache(getCollectionItem);
@@ -95,10 +93,9 @@ export default async function CollectionItemPage({
           </PaperCard>
 
           <PaperCard className="px-5 py-5">
-            <p className="label-mono text-ink-faint text-[0.6rem]">Durée de partie</p>
-            <div className="mt-2">
-              <DurationSelect itemId={item.id} value={item.duration} />
-            </div>
+            <p className="label-mono text-ink-faint text-[0.6rem]">
+              Données BoardGameGeek
+            </p>
 
             <div className="border-ink/15 mt-5 space-y-2 border-t border-dashed pt-4 text-sm">
               <p className="flex items-center justify-between gap-3">
@@ -108,9 +105,21 @@ export default async function CollectionItemPage({
                 </span>
               </p>
               <p className="flex items-center justify-between gap-3">
-                <span className="text-ink-faint">Durée actuelle</span>
+                <span className="text-ink-faint">Complexité</span>
                 <span className="text-ink font-mono text-xs">
-                  {item.duration ? DURATION_LABELS[item.duration] : "Non précisée"}
+                  {item.weight !== null ? `${item.weight.toFixed(2)} / 5` : "—"}
+                </span>
+              </p>
+              <p className="flex items-center justify-between gap-3">
+                <span className="text-ink-faint">Âge minimum</span>
+                <span className="text-ink font-mono text-xs">
+                  {item.minAge !== null ? `${item.minAge} ans` : "—"}
+                </span>
+              </p>
+              <p className="flex items-center justify-between gap-3">
+                <span className="text-ink-faint">Durée</span>
+                <span className="text-ink font-mono text-xs">
+                  {item.playingTime !== null ? `${item.playingTime} min` : "—"}
                 </span>
               </p>
               <p className="flex items-center justify-between gap-3">

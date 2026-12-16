@@ -1,5 +1,3 @@
-import type { GameDuration } from "@/lib/collection/types";
-
 export type TournamentPlayer = {
   id: string;
   displayName: string;
@@ -61,7 +59,11 @@ export type CollectionGameForMatch = {
   id: string;
   name: string;
   imageUrl: string | null;
-  duration: GameDuration | null;
   bggId: number | null;
+  // Métadonnées de filtrage : voir src/lib/collection/filters.ts.
+  weight: number | null;
+  minAge: number | null;
+  playingTime: number | null;
+  isExpansion: boolean;
   options: MatchOption[];
 };

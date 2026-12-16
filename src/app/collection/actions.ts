@@ -9,8 +9,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
-const durationSchema = z.enum(["fast", "mid", "big"]);
-
 const manualGameSchema = z.object({
   name: z
     .string()
@@ -26,12 +24,10 @@ const manualGameSchema = z.object({
       "L'adresse de l'image doit commencer par http:// ou https://.",
     )
     .optional(),
-  duration: durationSchema.optional(),
   notes: z.string().trim().max(2000, "Les notes sont trop longues.").optional(),
 });
 
 const itemPatchSchema = z.object({
-  duration: durationSchema.nullable().optional(),
   notes: z.string().trim().max(2000).nullable().optional(),
 });
 
@@ -131,7 +127,6 @@ export async function addBggGameToCollection(bggId: number): Promise<ActionResul
 export async function addManualGame(input: {
   name: string;
   imageUrl?: string;
-  duration?: "fast" | "mid" | "big";
   notes?: string;
 }): Promise<ActionResult> {
   const context = await getContext();
@@ -149,7 +144,6 @@ export async function addManualGame(input: {
     user_id: context.userId,
     custom_name: parsed.data.name,
     custom_image_url: parsed.data.imageUrl ? parsed.data.imageUrl : null,
-    duration: parsed.data.duration ?? null,
     notes: parsed.data.notes ? parsed.data.notes : null,
   });
 
@@ -165,7 +159,7 @@ export async function addManualGame(input: {
 /** Met à jour la durée et/ou les notes d'une fiche. */
 export async function updateCollectionItem(
   itemId: string,
-  patch: { duration?: "fast" | "mid" | "big" | null; notes?: string | null },
+  patch: { notes?: string | null },
 ): Promise<ActionResult> {
   const context = await getContext();
   if (isContextError(context)) return { ok: false, error: context.error };
@@ -178,7 +172,6 @@ export async function updateCollectionItem(
   }
 
   const update: TablesUpdate<"collection_items"> = {};
-  if ("duration" in parsedPatch.data) update.duration = parsedPatch.data.duration ?? null;
   if ("notes" in parsedPatch.data) update.notes = parsedPatch.data.notes || null;
 
   if (Object.keys(update).length === 0) return { ok: true };

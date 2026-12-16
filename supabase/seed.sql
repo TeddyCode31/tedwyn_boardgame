@@ -31,7 +31,6 @@ declare
 
   v_game text[];
   v_name text;
-  v_duration public.game_duration;
 begin
   select id into v_user
   from auth.users
@@ -45,7 +44,6 @@ begin
 
   foreach v_game slice 1 in array v_games loop
     v_name := v_game[1];
-    v_duration := v_game[2]::public.game_duration;
 
     select id into v_item
     from public.collection_items
@@ -54,8 +52,8 @@ begin
     limit 1;
 
     if v_item is null then
-      insert into public.collection_items (user_id, custom_name, duration)
-      values (v_user, v_name, v_duration)
+      insert into public.collection_items (user_id, custom_name)
+      values (v_user, v_name)
       returning id into v_item;
     end if;
 

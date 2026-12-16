@@ -37,11 +37,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  DURATION_DESCRIPTIONS,
-  GAME_DURATIONS,
-  DURATION_LABELS,
-} from "@/lib/collection/types";
 
 const manualGameSchema = z.object({
   name: z.string().trim().min(1, "Le nom du jeu est obligatoire.").max(140),
@@ -54,7 +49,6 @@ const manualGameSchema = z.object({
       "L'adresse doit commencer par http:// ou https://.",
     )
     .optional(),
-  duration: z.enum(["none", "fast", "mid", "big"]),
   notes: z.string().trim().max(2000).optional(),
 });
 
@@ -67,7 +61,7 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
 
   const form = useForm<ManualGameValues>({
     resolver: zodResolver(manualGameSchema),
-    defaultValues: { name: "", imageUrl: "", duration: "none", notes: "" },
+    defaultValues: { name: "", imageUrl: "", notes: "" },
   });
 
   async function onSubmit(values: ManualGameValues) {
@@ -75,7 +69,6 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
     const result = await addManualGame({
       name: values.name,
       imageUrl: values.imageUrl || undefined,
-      duration: values.duration === "none" ? undefined : values.duration,
       notes: values.notes || undefined,
     });
     setPending(false);
@@ -134,32 +127,6 @@ export function ManualGameDialog({ trigger }: { trigger?: ReactNode }) {
                     <Input {...field} placeholder="https://…" inputMode="url" />
                   </FormControl>
                   <FormDescription>Adresse https d&apos;une image.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="duration"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Durée</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choisir une durée" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="none">Non précisée</SelectItem>
-                      {GAME_DURATIONS.map((duration) => (
-                        <SelectItem key={duration} value={duration}>
-                          {DURATION_LABELS[duration]} — {DURATION_DESCRIPTIONS[duration]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Library } from "lucide-react";
 import { PaperCard } from "@/components/design/paper-card";
-import { DURATION_LABELS, type CollectionItemSummary } from "@/lib/collection/types";
+import type { CollectionItemSummary } from "@/lib/collection/types";
 
 export function CollectionCard({ item }: { item: CollectionItemSummary }) {
   const meta = [item.year, item.rating ? `${item.rating.toFixed(1)}/10` : null]
@@ -35,11 +35,6 @@ export function CollectionCard({ item }: { item: CollectionItemSummary }) {
             </div>
           )}
 
-          {item.duration ? (
-            <span className="label-mono border-ink/10 bg-paper/95 text-ink absolute top-3 left-3 rounded-full border px-2.5 py-1 text-[0.55rem]">
-              {DURATION_LABELS[item.duration]}
-            </span>
-          ) : null}
 
           {item.isExpansion ? (
             <span className="label-mono border-brass-dark/40 bg-brass/90 text-ink absolute top-3 right-3 rounded-full border px-2.5 py-1 text-[0.55rem]">

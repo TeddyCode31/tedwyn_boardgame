@@ -20,7 +20,7 @@ export type Database = {
           bgg_id: number | null;
           custom_name: string | null;
           custom_image_url: string | null;
-          duration: Database["public"]["Enums"]["game_duration"] | null;
+          legacy_duration: Database["public"]["Enums"]["game_duration"] | null;
           notes: string | null;
           created_at: string;
         };
@@ -30,7 +30,7 @@ export type Database = {
           bgg_id?: number | null;
           custom_name?: string | null;
           custom_image_url?: string | null;
-          duration?: Database["public"]["Enums"]["game_duration"] | null;
+          legacy_duration?: Database["public"]["Enums"]["game_duration"] | null;
           notes?: string | null;
           created_at?: string;
         };
@@ -40,7 +40,7 @@ export type Database = {
           bgg_id?: number | null;
           custom_name?: string | null;
           custom_image_url?: string | null;
-          duration?: Database["public"]["Enums"]["game_duration"] | null;
+          legacy_duration?: Database["public"]["Enums"]["game_duration"] | null;
           notes?: string | null;
           created_at?: string;
         };

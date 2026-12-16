@@ -6,7 +6,6 @@ import type {
   CollectionItemDetail,
   CollectionItemSummary,
   CollectionOption,
-  GameDuration,
 } from "@/lib/collection/types";
 
 type GameJoin = {
@@ -16,6 +15,8 @@ type GameJoin = {
   image_url: string | null;
   thumbnail_url: string | null;
   rating: number | null;
+  weight: number | null;
+  min_age: number | null;
   description: string | null;
   min_players: number | null;
   max_players: number | null;
@@ -35,7 +36,6 @@ type ItemRow = {
   bgg_id: number | null;
   custom_name: string | null;
   custom_image_url: string | null;
-  duration: GameDuration | null;
   notes: string | null;
   created_at: string;
   games: GameJoin | null;
@@ -62,7 +62,9 @@ function mapSummary(row: ItemRow): CollectionItemSummary {
     year: game?.year ?? null,
     rating:
       game?.rating === null || game?.rating === undefined ? null : Number(game.rating),
-    duration: row.duration,
+    weight: game?.weight === null || game?.weight === undefined ? null : Number(game.weight),
+    minAge: game?.min_age ?? null,
+    playingTime: game?.playing_time ?? null,
     bggId: row.bgg_id,
     isCustom: row.bgg_id === null,
     // Un jeu saisi à la main n'a pas de type BGG : il est toujours considéré
@@ -119,7 +121,6 @@ export async function getCollectionItem(
     description: game?.description ?? null,
     minPlayers: game?.min_players ?? null,
     maxPlayers: game?.max_players ?? null,
-    playingTime: game?.playing_time ?? null,
     options: (row.game_options ?? []).map(mapOption),
   };
 }
