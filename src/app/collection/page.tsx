@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Library, SlidersHorizontal } from "lucide-react";
 import { BggSearch } from "@/components/collection/bgg-search";
 import { CollectionCard } from "@/components/collection/collection-card";
+import { RefreshCollectionButton } from "@/components/collection/refresh-collection-button";
 import { PaperCard } from "@/components/design/paper-card";
 import { listCollectionItems } from "@/lib/collection/queries";
 import {
@@ -115,6 +116,19 @@ export default async function CollectionPage({
   const visible = sortItems(filtered, sort);
   const visibleExpansions = sortItems(expansions, sort);
 
+  // One target per distinct BoardGameGeek id: the shared sheet may back both a
+  // base game and an expansion in the same collection.
+  const refreshTargets = Array.from(
+    new Map(
+      items
+        .filter(
+          (item): item is CollectionItemSummary & { bggId: number } =>
+            item.bggId !== null,
+        )
+        .map((item) => [item.bggId, { bggId: item.bggId, name: item.name }]),
+    ).values(),
+  );
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -129,6 +143,9 @@ export default async function CollectionPage({
               : `${items.length} jeu${items.length > 1 ? "x" : ""} sur l'étagère — ${visible.length} affiché${visible.length > 1 ? "s" : ""}.`}
           </p>
         </div>
+        {refreshTargets.length > 0 ? (
+          <RefreshCollectionButton games={refreshTargets} />
+        ) : null}
       </header>
 
       <section id="ajouter" className="mt-8 scroll-mt-24">

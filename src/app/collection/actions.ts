@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { BggError } from "@/lib/bgg";
-import { getGameWithCache } from "@/lib/bgg/cache";
+import { BggError, BggNotConfiguredError, getGame, isBggConfigured } from "@/lib/bgg";
+import { cacheGame, getGameWithCache, isGameCacheFresh } from "@/lib/bgg/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { TablesUpdate } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -287,4 +288,122 @@ export async function deleteGameOption(
 
   revalidateCollection(parsedItem.data);
   return { ok: true };
+}
+
+// ------------------------------------------------------------------
+// Collection cache refresh (BoardGameGeek metadata)
+// ------------------------------------------------------------------
+
+export type RefreshGameResult =
+  | { ok: true; status: "refreshed" | "up_to_date" }
+  | { ok: false; error: string; fatal?: boolean };
+
+const BGG_NOT_CONFIGURED_ERROR =
+  "BoardGameGeek is not configured on this server (missing BGG_API_TOKEN). Game sheets cannot be refreshed right now.";
+
+const CACHE_UNAVAILABLE_ERROR =
+  "The shared game cache is not available on this server (missing SUPABASE_SERVICE_ROLE_KEY).";
+
+/**
+ * Refreshes the cached BoardGameGeek sheet of one game in the signed-in
+ * user's collection.
+ *
+ * Called one game at a time from the collection page so every request stays
+ * short (BGG calls are serialised and may retry on 202/429). A sheet that is
+ * still fresh and already carries the filter metadata is skipped without
+ * touching the BGG API, so pressing the button twice does not burn quota.
+ */
+export async function refreshGameCache(bggId: number): Promise<RefreshGameResult> {
+  const supabase = await createClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      error: "Supabase is not configured on this installation.",
+      fatal: true,
+    };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      ok: false,
+      error: "You must be signed in to refresh your collection.",
+      fatal: true,
+    };
+  }
+
+  const parsedId = z.number().int().positive().safeParse(bggId);
+  if (!parsedId.success) {
+    return { ok: false, error: "Invalid game id." };
+  }
+
+  // RLS scopes the lookup to the caller's own collection: an authenticated
+  // user cannot spend the shared BGG quota refreshing arbitrary games.
+  const { data: item, error: itemError } = await supabase
+    .from("collection_items")
+    .select("id")
+    .eq("bgg_id", parsedId.data)
+    .limit(1)
+    .maybeSingle();
+
+  if (itemError) {
+    console.error("[MeepleTable] refreshGameCache (item):", itemError.message);
+    return { ok: false, error: "Could not read your collection. Please try again." };
+  }
+
+  if (!item) {
+    return { ok: false, error: "This game is not in your collection." };
+  }
+
+  const { data: row, error: rowError } = await supabase
+    .from("games")
+    .select("cached_at, weight, min_age, playing_time")
+    .eq("bgg_id", parsedId.data)
+    .maybeSingle();
+
+  if (rowError) {
+    console.error("[MeepleTable] refreshGameCache (game):", rowError.message);
+    return { ok: false, error: "Could not read the cached game sheet. Please try again." };
+  }
+
+  const needsRefresh =
+    !row ||
+    !isGameCacheFresh(row.cached_at) ||
+    row.weight === null ||
+    row.min_age === null ||
+    row.playing_time === null;
+
+  if (!needsRefresh) {
+    return { ok: true, status: "up_to_date" };
+  }
+
+  if (!isBggConfigured()) {
+    return { ok: false, error: BGG_NOT_CONFIGURED_ERROR, fatal: true };
+  }
+
+  if (!createAdminClient()) {
+    return { ok: false, error: CACHE_UNAVAILABLE_ERROR, fatal: true };
+  }
+
+  try {
+    const game = await getGame(parsedId.data);
+    await cacheGame(game);
+    revalidateCollection();
+    return { ok: true, status: "refreshed" };
+  } catch (error) {
+    if (error instanceof BggNotConfiguredError) {
+      return { ok: false, error: BGG_NOT_CONFIGURED_ERROR, fatal: true };
+    }
+    if (error instanceof BggError) {
+      console.error("[MeepleTable] refreshGameCache (BGG):", error.message);
+      return {
+        ok: false,
+        error: "Could not refresh this game sheet from BoardGameGeek. Please try again later.",
+      };
+    }
+    console.error("[MeepleTable] refreshGameCache:", error);
+    return { ok: false, error: "Could not refresh this game sheet. Please try again." };
+  }
 }
