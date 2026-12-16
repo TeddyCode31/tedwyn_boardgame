@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, Flag, Loader2, Trophy } from "lucide-react";
+import { CalendarPlus, Flag, Loader2, Trash2, Trophy } from "lucide-react";
 import { toast } from "sonner";
-import { closeTournament, extendTournament } from "@/app/tournaments/actions";
+import {
+  closeTournament,
+  deleteTournament,
+  extendTournament,
+} from "@/app/tournaments/actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,9 +38,33 @@ export function TournamentLifecycle({
   const [closeOpen, setCloseOpen] = useState(false);
   const [extendOpen, setExtendOpen] = useState(false);
   const [newTarget, setNewTarget] = useState(String(targetGames + 5));
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
   const router = useRouter();
 
   const targetReached = playedCount >= targetGames;
+
+  // La suppression est irréversible et emporte tout l'historique des parties :
+  // on exige une confirmation tapée dès qu'il y a quelque chose à perdre.
+  const needsTypedConfirm = playedCount > 0;
+  const canDelete = !needsTypedConfirm || deleteConfirm.trim() === "SUPPRIMER";
+
+  async function handleDelete() {
+    if (!canDelete) return;
+
+    setPending(true);
+    const result = await deleteTournament(tournamentId);
+    setPending(false);
+
+    if (result.ok) {
+      setDeleteOpen(false);
+      toast.success("Tournoi supprimé.");
+      router.push("/tournaments");
+      router.refresh();
+    } else {
+      toast.error(result.error);
+    }
+  }
 
   async function handleClose() {
     setPending(true);
@@ -72,6 +100,72 @@ export function TournamentLifecycle({
     }
   }
 
+  const deleteDialog = (
+    <Dialog
+      open={deleteOpen}
+      onOpenChange={(open) => {
+        setDeleteOpen(open);
+        if (!open) setDeleteConfirm("");
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button variant="destructive" size="sm" className="gap-1.5">
+          <Trash2 className="size-3.5" aria-hidden="true" />
+          Supprimer
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Supprimer ce tournoi ?</DialogTitle>
+          <DialogDescription>
+            {playedCount > 0
+              ? `Les ${playedCount} parties enregistrées, les joueurs et le classement seront définitivement perdus. Votre collection de jeux n'est pas affectée.`
+              : "Ce tournoi et ses joueurs seront définitivement supprimés. Votre collection de jeux n'est pas affectée."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {needsTypedConfirm ? (
+          <div className="space-y-1.5">
+            <label
+              htmlFor="delete-confirm"
+              className="label-mono text-ink-faint block text-[0.6rem]"
+            >
+              Tapez SUPPRIMER pour confirmer
+            </label>
+            <Input
+              id="delete-confirm"
+              value={deleteConfirm}
+              onChange={(event) => setDeleteConfirm(event.target.value)}
+              autoComplete="off"
+              className="bg-paper font-mono"
+            />
+          </div>
+        ) : null}
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setDeleteOpen(false)}
+            disabled={pending}
+          >
+            Annuler
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={pending || !canDelete}
+            className="gap-1.5"
+          >
+            {pending ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            ) : null}
+            Supprimer définitivement
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (status === "finished") {
     return (
       <div className="border-brass-dark/30 bg-brass/10 rounded-sm border px-4 py-4">
@@ -87,6 +181,7 @@ export function TournamentLifecycle({
         <p className="text-ink-soft mt-1 text-xs">
           Le tournoi reste consultable en lecture seule.
         </p>
+        <div className="mt-3">{deleteDialog}</div>
       </div>
     );
   }
@@ -195,6 +290,8 @@ export function TournamentLifecycle({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {deleteDialog}
       </div>
     </div>
   );

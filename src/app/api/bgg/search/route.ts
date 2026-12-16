@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { bggClient } from "@/lib/bgg";
-import { bggErrorResponse, bggNotConfiguredResponse } from "@/lib/bgg/http";
+import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/bgg/http";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
  * Le token reste côté serveur.
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireUser();
+  if (denied) return denied;
+
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 
   if (query.length < 2) {

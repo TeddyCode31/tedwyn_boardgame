@@ -352,6 +352,47 @@ export async function closeTournament(
   return { ok: true };
 }
 
+/**
+ * Supprime définitivement un tournoi.
+ *
+ * Les joueurs et les matchs disparaissent avec lui via les contraintes
+ * `on delete cascade` du schéma ; la collection de l'utilisateur n'est pas
+ * reliée aux tournois et n'est donc jamais touchée.
+ *
+ * Le filtre `owner_id` est redondant avec la RLS : il est là pour qu'une
+ * régression de politique ne se transforme pas silencieusement en suppression
+ * du tournoi d'un autre utilisateur.
+ */
+export async function deleteTournament(
+  tournamentId: string,
+): Promise<TournamentActionResult> {
+  const context = await getContext();
+  if (isContextError(context)) return { ok: false, error: context.error };
+
+  const parsedId = matchIdSchema.safeParse(tournamentId);
+  if (!parsedId.success) return { ok: false, error: "Tournoi introuvable." };
+
+  const { data, error } = await context.supabase
+    .from("tournaments")
+    .delete()
+    .eq("id", parsedId.data)
+    .eq("owner_id", context.userId)
+    .select("id");
+
+  if (error) {
+    console.error("[MeepleTable] deleteTournament :", error.message);
+    return { ok: false, error: "Impossible de supprimer ce tournoi." };
+  }
+
+  if (!data || data.length === 0) {
+    return { ok: false, error: "Tournoi introuvable." };
+  }
+
+  revalidatePath("/tournaments");
+  revalidatePath("/");
+  return { ok: true };
+}
+
 /** Prolonge un tournoi en augmentant le nombre de parties cible. */
 export async function extendTournament(
   tournamentId: string,

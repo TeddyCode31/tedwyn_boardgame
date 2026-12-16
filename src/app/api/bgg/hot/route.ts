@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { bggClient } from "@/lib/bgg";
-import { bggErrorResponse, bggNotConfiguredResponse } from "@/lib/bgg/http";
+import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/bgg/http";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
  * Le fetch Next met la réponse en cache une heure.
  */
 export async function GET() {
+  const denied = await requireUser();
+  if (denied) return denied;
+
   if (!bggClient.isConfigured()) {
     return bggNotConfiguredResponse();
   }

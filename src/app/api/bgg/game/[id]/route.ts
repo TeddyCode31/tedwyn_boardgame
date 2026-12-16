@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BggNotConfiguredError, bggClient } from "@/lib/bgg";
 import { getGameWithCache } from "@/lib/bgg/cache";
-import { bggErrorResponse, bggNotConfiguredResponse } from "@/lib/bgg/http";
+import { bggErrorResponse, bggNotConfiguredResponse, requireUser } from "@/lib/bgg/http";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,9 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await requireUser();
+  if (denied) return denied;
+
   const { id } = await params;
   const bggId = Number(id);
 
