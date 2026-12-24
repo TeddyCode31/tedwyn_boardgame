@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
+import { authErrorSlugFromSupabase } from "@/lib/auth/errors";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null): string {
@@ -21,15 +22,19 @@ export async function GET(request: NextRequest) {
 
   // Google and Supabase can return an explicit error instead of a code (provider
   // misconfigured, consent denied, expired link). Without this handling, all
-  // those cases fell back to "invalid-link", which is misleading and hides the
-  // real cause.
+  // those cases fell back to "invalid-link", which was misleading and hid the
+  // real cause. Keep the technical detail visible on the login screen.
   const providerError =
     searchParams.get("error_description") ?? searchParams.get("error");
 
   if (providerError) {
     console.error("[MeepleTable] Authentication callback error:", providerError);
+    const slug = authErrorSlugFromSupabase(
+      searchParams.get("error"),
+      searchParams.get("error_code"),
+    );
     const detail = encodeURIComponent(providerError.slice(0, 200));
-    return NextResponse.redirect(`${origin}/login?error=google&detail=${detail}`);
+    return NextResponse.redirect(`${origin}/login?error=${slug}&detail=${detail}`);
   }
 
   const supabase = await createClient();

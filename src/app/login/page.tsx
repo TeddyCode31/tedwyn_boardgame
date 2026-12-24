@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const errorMessages: Record<string, string> = {
   "invalid-link":
-    "This sign-in link is no longer valid. Request a new one below.",
+    "This sign-in link has expired or has already been used. Request a new one below and open the most recent email — each new link cancels the previous one.",
   google: "Google sign-in did not complete. You can try with email instead.",
   "incomplete-callback":
     "Authentication finished without a session token. The redirect URL is probably not allowed in the Supabase configuration.",

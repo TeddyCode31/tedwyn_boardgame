@@ -77,9 +77,11 @@ authoritative for columns, constraints and policies; do not duplicate DDL here.
 ## Auth and routing
 
 - `src/proxy.ts` is the Next.js 16 proxy (formerly middleware) and delegates to
-  `updateSession` in `src/lib/supabase/middleware.ts`: it refreshes the session and
-  redirects unauthenticated users to `/login?next=...`; signed-in users leave `/login`.
-  Public routes are `/`, `/login`, `/about` and `/auth/*`.
+  `updateSession` in `src/lib/supabase/middleware.ts`: it normalises Supabase auth
+  error redirects (`?error_code=otp_expired` landing on `/`) to the login screen,
+  refreshes the session and redirects unauthenticated users to `/login?next=...`;
+  signed-in users leave `/login`. Public routes are `/`, `/login`, `/about` and
+  `/auth/*`.
 - `/auth/callback` exchanges the magic-link/OAuth code for a session, sanitises `next`, and
   redirects to `/login?error=<slug>&detail=...` on failures (`invalid-link`, `google`,
   `incomplete-callback`, `configuration`). `getOrigin` prefers `NEXT_PUBLIC_SITE_URL` in

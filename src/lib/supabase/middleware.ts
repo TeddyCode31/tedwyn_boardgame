@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authErrorSlugFromSupabase } from "@/lib/auth/errors";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicConfig } from "@/lib/env";
 
@@ -18,6 +19,33 @@ function isPublicPath(pathname: string) {
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  // Supabase redirects failed email-link verifications to the callback URL, or
+  // to the Site URL when Supabase rejected the callback URL. An expired or
+  // already-used magic link therefore lands on `/` with `?error_code=otp_expired`
+  // and the home page would silently ignore it. Forward those errors to the
+  // login screen with a readable message.
+  const incoming = request.nextUrl;
+  const supabaseError = incoming.searchParams.get("error");
+  const supabaseErrorCode = incoming.searchParams.get("error_code");
+  const supabaseErrorDescription = incoming.searchParams.get("error_description");
+
+  if (
+    incoming.pathname !== "/auth/callback" &&
+    (supabaseErrorCode || (supabaseError && supabaseErrorDescription))
+  ) {
+    const redirectUrl = incoming.clone();
+    redirectUrl.pathname = "/login";
+    redirectUrl.search = "";
+    redirectUrl.hash = "";
+    redirectUrl.searchParams.set(
+      "error",
+      authErrorSlugFromSupabase(supabaseError, supabaseErrorCode),
+    );
+    const detail = supabaseErrorDescription ?? supabaseError;
+    if (detail) redirectUrl.searchParams.set("detail", detail.slice(0, 200));
+    return NextResponse.redirect(redirectUrl);
+  }
 
   const config = getSupabasePublicConfig();
 

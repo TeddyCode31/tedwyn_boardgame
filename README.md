@@ -66,8 +66,44 @@ in browser-executed code.
 
 4. Enable email sign-in in **Authentication -> Providers -> Email**: enable **Email** and keep
    **magic link** on (the main method). In **Authentication -> URL Configuration**, set Site
-   URL to `http://localhost:3000` locally (then the Vercel URL in production) and Redirect
-   URLs to `http://localhost:3000/auth/callback` plus the production equivalent.
+   URL to `http://localhost:3000` locally and to the exact production origin (the domain
+   that actually serves the app in Vercel, e.g. `https://<project>.vercel.app`) once
+   deployed, and list the Redirect URLs:
+   `http://localhost:3000/auth/callback` **and** `https://<production-origin>/auth/callback`.
+
+### Magic link troubleshooting ("Email link is invalid or has expired")
+
+An `otp_expired` error on sign-in comes from two independent things; check both.
+
+1. **Supabase configuration (silent failure / no session after clicking).** The production
+   origin in Vercel's `NEXT_PUBLIC_SITE_URL` must be **exactly** the same origin as Supabase's
+   **Site URL**, and `<origin>/auth/callback` must be in **Redirect URLs**. If it is not,
+   Supabase ignores `redirectTo`, falls back to the Site URL and puts the error on the home
+   page (`/?error=...&error_code=otp_expired`). The app now forwards those errors to
+   `/login?error=invalid-link`, but only the dashboard settings fix the sign-in itself.
+   Supabase Auth logs (**Logs -> Auth**) show the rejected redirect URL.
+2. **The link itself is one-time and time-limited.**
+   - Default lifetime is 1 hour; raise it in **Authentication -> Providers -> Email ->
+     Email OTP Expiration** (for example `86400` seconds) if emails are often read later.
+   - Requesting a new link invalidates the previous one: always open the **most recent**
+     email.
+   - Clicking a link twice, or an email security scanner opening it first (Outlook Safe
+     Links, some antivirus/webmail filters), consumes the token before you click.
+   - On Supabase's built-in SMTP, email sending is heavily rate-limited (a few messages per
+     hour) and delivery can be delayed; configure custom SMTP for reliable delivery.
+   - By default the email template goes through Supabase's verify endpoint and requires the
+     same browser that requested the link (PKCE cookie). For the most robust flow, set the
+     **Magic Link** template in Supabase to point straight at the app callback (works on
+     another device and avoids the verify redirect):
+
+     ```html
+     <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=magiclink">
+       Sign in to MeepleTable
+     </a>
+     ```
+
+   Note: **Site URL** must be the production origin for `{{ .SiteURL }}` to point at the
+   deployed app.
 
 ### Google sign-in (optional)
 
@@ -141,11 +177,21 @@ SQL Editor or run `supabase db reset` locally. It is idempotent (no duplicates o
 2. On <https://vercel.com/new>, import the repository; Vercel detects Next.js — keep defaults.
 3. In **Environment Variables**, add the same variables as `.env.local`:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `BGG_API_TOKEN`, and `NEXT_PUBLIC_SITE_URL` (the Vercel URL,
-   e.g. `https://meepletable.vercel.app`).
-4. Click **Deploy**.
-5. In Supabase -> **Authentication -> URL Configuration**, add the production URL (Site URL and
-   `/auth/callback` Redirect URL). Every `git push` then redeploys automatically.
+   `SUPABASE_SERVICE_ROLE_KEY`, `BGG_API_TOKEN`, and `NEXT_PUBLIC_SITE_URL` (the exact
+   Vercel production origin, e.g. `https://<project>-<hash>.vercel.app` — copy it from the
+   Vercel dashboard's Domains section, do not guess it). Changing an environment variable
+   requires a new deployment.
+4. Click on **Deploy**.
+5. In Supabase -> **Authentication -> URL Configuration**, set **Site URL** to the same
+   origin and add it to **Redirect URLs** as `https://<origin>/auth/callback` (the path is
+   required, not just the origin).
+6. **Turn off Vercel Deployment Protection for Production** (Vercel project -> Settings ->
+   Deployment Protection). When Vercel Authentication / Standard Protection is enabled,
+   every visitor is redirected to a Vercel login page and `/auth/callback` is blocked, so
+   magic links and Google sign-in never work for anyone else. Keep protection only on
+   preview deployments if you want.
+
+Every `git push` then redeploys automatically.
 
 ## 9. Project structure
 
