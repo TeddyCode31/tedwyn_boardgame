@@ -1,3 +1,10 @@
+> **ARCHIVED — do not use for implementation.** Historical French brief from the start of
+> the project. Several decisions were superseded since: the UI/copy is now English, dates
+> are DD/MM/YYYY, `duration`/`legacy_duration` was removed, and the schema in
+> `supabase/migrations/` is authoritative. For current work read `CLAUDE.md`,
+> `docs/architecture.md` and `docs/bgg-integration.md` instead. Open this file only when
+> the user explicitly asks about the original brief.
+
 # Brief de projet — « MeepleTable » (v2, repart de zéro)
 
 **Nom de l'application : MeepleTable** (écrit en un mot, deux majuscules). Slug / nom du package / projet Vercel :

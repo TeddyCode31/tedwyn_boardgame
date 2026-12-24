@@ -1,5 +1,8 @@
 # MeepleTable
 
+> Human setup guide. AI agents: work from [`CLAUDE.md`](CLAUDE.md) (rules + where to look)
+> and open this file only for setup, env vars, Supabase/Vercel consoles or auth debugging.
+
 **MeepleTable** brings a household's board game collection, tournaments between friends and
 match statistics together in a notebook of index cards resting on felt.
 
@@ -217,10 +220,10 @@ docs/                  architecture.md, bgg-integration.md, original-brief.md
 felt `#223227`, paper `#F2E9D3`, brass `#C08A2E`, ink `#2B2013`, eight player colours. Do not
 hard-code them in components. There is no dark mode.
 
-Further reading: [`CLAUDE.md`](CLAUDE.md) (agent working rules),
+Further reading: [`CLAUDE.md`](CLAUDE.md) (agent working rules and where to look),
 [`docs/architecture.md`](docs/architecture.md) (data-model rationale),
-[`docs/bgg-integration.md`](docs/bgg-integration.md), and
-[`docs/original-brief.md`](docs/original-brief.md).
+[`docs/bgg-integration.md`](docs/bgg-integration.md), [`docs/backlog.md`](docs/backlog.md)
+(known bugs), and [`docs/original-brief.md`](docs/original-brief.md) (archived brief).
 
 ## 10. Credits
 
